@@ -1,0 +1,75 @@
+[package]
+name = "koios-sdk"
+version = "0.1.0"
+authors = ["Your Name <your.email@example.com>"]
+description = "A Rust SDK for the Koios Cardano API"
+license = "Apache-2.0"
+repository = "https://github.com/justmert/koios.rs"
+documentation = "https://docs.rs/koios-api"
+readme = "README.md"
+keywords = ["cardano", "sdk", "koios", "api"]
+
+[dependencies]
+# HTTP and Async
+reqwest = { version = "0.12.12", features = ["json", "rustls-tls"] }
+tokio = { version = "1.43.0", features = ["full"] }
+futures = "0.3.31"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_qs = "0.13.0"
+
+# Error Handling
+thiserror = "2.0.11"
+
+# URL Handling
+url = "2.5.4"
+
+# Async Traits
+async-trait = "0.1"
+
+# Logging and Instrumentation
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
+
+# Time Handling
+chrono = { version = "0.4.39", features = ["serde"] }
+
+# Builder Patterns
+derive_builder = "0.20.2"
+
+# Rate Limiting
+governor = "0.8.0"
+
+# Optional Features
+base64 = { version = "0.22.1", optional = true }
+hex = { version = "0.4.3", optional = true }
+
+[dev-dependencies]
+# Testing
+mockito = "1.6.1"
+tokio-test = "0.4.4"
+wiremock = "0.6.2"
+pretty_assertions = "1.4.1"
+test-log = { version = "0.2.17", features = ["trace"] }
+rand = "0.8.5"
+
+[features]
+default = ["rustls-tls"]
+rustls-tls = ["reqwest/rustls-tls"]
+native-tls = ["reqwest/native-tls"]
+full = ["base64", "hex"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 3
