@@ -60,7 +60,7 @@ pub struct EpochParams {
     pub min_pool_cost: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nonce: Option<String>,
-    pub block_hash: String,
+    pub block_hash: String, // Changed from Option<String>
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cost_models: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]

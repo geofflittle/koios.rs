@@ -1,38 +1,104 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PoolInfo {
+    pub pool_id_bech32: String,
+    pub pool_id_hex: String,
+    pub active_epoch_no: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vrf_key_hash: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub margin: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixed_cost: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pledge: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deposit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reward_addr: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reward_addr_delegated_drep: Option<String>,
+    pub owners: Option<Vec<String>>,
+    pub relays: Vec<RelayInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_hash: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_json: Option<PoolMetadata>,
+    pub pool_status: PoolStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub retiring_epoch: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub op_cert: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub op_cert_counter: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_stake: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sigma: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub block_count: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_pledge: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_stake: Option<String>,
+    pub live_delegators: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_saturation: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voting_power: Option<String>,
+}
+
+// Fix for PoolList struct
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PoolList {
     pub pool_id_bech32: String,
     pub pool_id_hex: String,
     pub active_epoch_no: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub margin: Option<f64>,
-    pub fixed_cost: String,
-    pub pledge: String,
-    pub deposit: String,
-    pub reward_addr: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixed_cost: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pledge: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deposit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reward_addr: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reward_addr_delegated_drep: Option<String>,
     pub owners: Vec<String>,
-    pub relays: Vec<PoolRelay>,
+    pub relays: Vec<RelayInfo>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub meta_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub meta_hash: Option<String>,
     pub pool_status: PoolStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub active_stake: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub retiring_epoch: Option<u64>,
 }
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PoolHistoryInfo {
     pub epoch_no: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub active_stake: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub active_stake_pct: Option<f64>,
     pub saturation_pct: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub block_cnt: Option<u64>,
     pub delegator_cnt: u64,
     pub margin: f64,
     pub fixed_cost: String,
     pub pool_fees: String,
     pub deleg_rewards: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub member_rewards: Option<String>,
     pub epoch_ros: f64,
 }
@@ -41,7 +107,8 @@ pub struct PoolHistoryInfo {
 pub struct PoolSnapshot {
     pub snapshot: SnapshotType,
     pub epoch_no: u64,
-    pub nonce: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nonce: Option<String>,
     pub pool_stake: String,
     pub active_stake: String,
 }

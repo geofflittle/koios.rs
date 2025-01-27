@@ -1,68 +1,48 @@
-use serde::{Deserialize, Serialize};
-use std::time::Duration;
-use url::Url;
+// src/client/config.rs
 
-/// Configuration options for the Koios API client
-#[derive(Debug, Clone, Serialize, Deserialize)]
+use std::time::Duration;
+use governor::Quota;
+
+/// Configuration options for the Koios client
+#[derive(Debug, Clone)]
 pub struct Config {
     /// Base URL for the API
-    pub base_url: Url,
+    pub base_url: String,
     
-    /// Optional bearer token for authentication
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub bearer_token: Option<String>,
+    /// Authentication token (if required)
+    pub auth_token: Option<String>,
     
-    /// Timeout for API requests
+    /// Request timeout
     pub timeout: Duration,
     
-    /// Maximum number of retries for failed requests
-    pub max_retries: u32,
-    
-    /// Rate limit for requests (requests per second)
-    pub rate_limit: u32,
+    /// Rate limiting quota
+    pub rate_limit: Quota,
 }
 
 impl Config {
-    /// Creates a new configuration with default values
-    pub fn new(base_url: Url) -> Self {
+    /// Create a new configuration with custom settings
+    pub fn new(
+        base_url: String,
+        auth_token: Option<String>,
+        timeout: Duration,
+        rate_limit: Quota,
+    ) -> Self {
         Self {
             base_url,
-            bearer_token: None,
-            timeout: Duration::from_secs(30),
-            max_retries: 3,
-            rate_limit: 10,
+            auth_token,
+            timeout,
+            rate_limit,
         }
-    }
-
-    /// Sets the bearer token for authentication
-    pub fn with_bearer_token(mut self, token: impl Into<String>) -> Self {
-        self.bearer_token = Some(token.into());
-        self
-    }
-
-    /// Sets the request timeout
-    pub fn with_timeout(mut self, timeout: Duration) -> Self {
-        self.timeout = timeout;
-        self
-    }
-
-    /// Sets the maximum number of retries
-    pub fn with_max_retries(mut self, max_retries: u32) -> Self {
-        self.max_retries = max_retries;
-        self
-    }
-
-    /// Sets the rate limit
-    pub fn with_rate_limit(mut self, rate_limit: u32) -> Self {
-        self.rate_limit = rate_limit;
-        self
     }
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self::new(
-            Url::parse("https://api.koios.rest/api/v1/").expect("Invalid default URL"),
-        )
+        Self {
+            base_url: crate::DEFAULT_API_URL.to_string(),
+            auth_token: None,
+            timeout: Duration::from_secs(30),
+            rate_limit: Quota::per_second(nonzero_ext::nonzero!(100u32)),
+        }
     }
 }

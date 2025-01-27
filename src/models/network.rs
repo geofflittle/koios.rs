@@ -191,7 +191,6 @@ impl OgmiosTip {
     }
 }
 
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CliProtocolParams {
     pub collateral_percentage: u64,
@@ -226,12 +225,10 @@ pub struct ProposalVotingSummary {
     pub drep_yes_votes_cast: u64,
     pub drep_active_yes_vote_power: u64,
     pub drep_yes_vote_power: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub drep_yes_pct: f64,
     pub drep_no_votes_cast: u64,
     pub drep_active_no_vote_power: u64,
     pub drep_no_vote_power: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub drep_no_pct: f64,
     pub drep_abstain_votes_cast: u64,
     pub drep_active_abstain_vote_power: u64,
@@ -240,12 +237,10 @@ pub struct ProposalVotingSummary {
     pub pool_yes_votes_cast: u64,
     pub pool_active_yes_vote_power: u64,
     pub pool_yes_vote_power: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub pool_yes_pct: f64,
     pub pool_no_votes_cast: u64,
     pub pool_active_no_vote_power: u64,
     pub pool_no_vote_power: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub pool_no_pct: f64,
     pub pool_abstain_votes_cast: u64,
     pub pool_active_abstain_vote_power: u64,
@@ -254,10 +249,8 @@ pub struct ProposalVotingSummary {
     pub pool_passive_always_no_confidence_votes_assigned: u64,
     pub pool_passive_always_no_confidence_vote_power: u64,
     pub committee_yes_votes_cast: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub committee_yes_pct: f64,
     pub committee_no_votes_cast: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub committee_no_pct: f64,
     pub committee_abstain_votes_cast: u64,
 }

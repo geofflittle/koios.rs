@@ -35,6 +35,7 @@ pub struct AssetListItem {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BlockTxInfo {
     pub tx_hash: String,
     pub block_hash: String,
@@ -54,14 +55,14 @@ pub struct BlockTxInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub invalid_after: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub collateral_inputs: Option<Vec<TxOutput>>,
+    pub collateral_inputs: Option<Vec<TransactionOutput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub collateral_output: Option<Vec<TxOutput>>,
+    pub collateral_output: Option<Vec<TransactionOutput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub reference_inputs: Option<Vec<TxOutput>>,
+    pub reference_inputs: Option<Vec<TransactionOutput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub inputs: Option<Vec<TxOutput>>,
-    pub outputs: Vec<TxOutput>,
+    pub inputs: Option<Vec<TransactionOutput>>,
+    pub outputs: Vec<TransactionOutput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub withdrawals: Option<Vec<Withdrawal>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -74,7 +75,12 @@ pub struct BlockTxInfo {
     pub native_scripts: Option<Vec<NativeScript>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plutus_contracts: Option<Vec<PlutusContract>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voting_procedures: Option<Vec<VotingProcedure>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proposal_procedures: Option<Vec<ProposalProcedure>>,
 }
+
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TxOutput {

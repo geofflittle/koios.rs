@@ -40,7 +40,46 @@ pub struct TransactionInfo {
     pub native_scripts: Option<Vec<NativeScript>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plutus_contracts: Option<Vec<PlutusContract>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voting_procedures: Option<Vec<VotingProcedure>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proposal_procedures: Option<Vec<ProposalProcedure>>,
+
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VotingProcedure {
+    pub proposal_tx_hash: String,
+    pub proposal_index: u64,
+    pub voter_role: VoterRole,
+    pub voter: String,
+    pub voter_hex: String,
+    pub vote: Vote,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_hash: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProposalProcedure {
+    pub index: u64,
+    #[serde(rename = "type")]
+    pub proposal_type: ProposalType,
+    pub description: String,
+    pub deposit: String,
+    pub return_address: String,
+    pub expiration: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta_hash: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub withdrawal: Option<ProposalWithdrawal>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub param_proposal: Option<serde_json::Value>,
+}
+
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TransactionOutput {
@@ -79,7 +118,8 @@ pub struct ReferenceScript {
     #[serde(rename = "type")]
     pub script_type: String,
     pub bytes: String,
-    pub value: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<serde_json::Value>
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -174,7 +214,7 @@ pub struct TransactionCbor {
 pub struct TransactionStatus {
     pub tx_hash: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub num_confirmations: Option<u64>,
+    pub num_confirmations: Option<u64>
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

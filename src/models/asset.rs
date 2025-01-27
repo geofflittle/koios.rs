@@ -6,7 +6,8 @@ pub struct AssetInfo {
     pub policy_id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub asset_name: Option<String>,
-    pub asset_name_ascii: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_name_ascii: Option<String>,
     pub fingerprint: String,
     pub minting_tx_hash: String,
     pub total_supply: String,
@@ -33,7 +34,7 @@ pub struct TokenRegistryMetadata {
     pub url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub logo: Option<String>,
-    pub decimals: u64,
+    pub decimals: u64
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
