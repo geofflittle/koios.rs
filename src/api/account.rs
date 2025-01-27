@@ -6,7 +6,7 @@ use crate::{
             AccountAddresses, AccountAssets, AccountHistory
         },
         utxo::UtxoInfo,
-        transaction::AddressTransaction,
+        address::AddressTransaction,
         requests::{
             StakeAddressesRequest,
             StakeAddressesWithExtendedRequest,

@@ -1,11 +1,11 @@
 // src/client/builder.rs
 
 use crate::{
-    error::Result,
     client::{Client, Config},
+    error::Result,
 };
-use std::time::Duration;
 use governor::Quota;
+use std::time::Duration;
 
 /// Builder for creating a configured Client instance
 #[derive(Debug, Default)]
@@ -55,7 +55,6 @@ impl ClientBuilder {
 mod tests {
     use super::*;
     use std::time::Duration;
-    use nonzero_ext::nonzero;
 
     #[test]
     fn test_builder_default() {
@@ -69,7 +68,7 @@ mod tests {
             .base_url("https://custom.api.com")
             .auth_token("test-token")
             .timeout(Duration::from_secs(60))
-            .rate_limit(Quota::per_second(nonzero!(50u32)))
+            .rate_limit(Quota::per_second(50u32.try_into().unwrap()))
             .build()
             .unwrap();
 

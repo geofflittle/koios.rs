@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::AssetItem;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScriptInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -95,12 +97,7 @@ impl ScriptRedeemer {
 }
 
 impl RedeemerData {
-    pub fn new(
-        tx_hash: String,
-        tx_index: u64,
-        fee: String,
-        purpose: RedeemerPurpose,
-    ) -> Self {
+    pub fn new(tx_hash: String, tx_index: u64, fee: String, purpose: RedeemerPurpose) -> Self {
         Self {
             tx_hash,
             tx_index,
@@ -125,8 +122,6 @@ impl DatumInfo {
     }
 }
 
-use serde::{Deserialize, Serialize};
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScriptList {
     pub script_hash: String,
@@ -136,7 +131,6 @@ pub struct ScriptList {
     pub size: u64,
 }
 
-// Add UTXO info models that we missed
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UtxoInfo {
     pub tx_hash: String,
@@ -182,15 +176,6 @@ pub struct UtxoDetail {
 pub struct PaymentAddr {
     pub bech32: String,
     pub cred: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssetItem {
-    pub policy_id: String,
-    pub asset_name: String,
-    pub fingerprint: String,
-    pub decimals: Option<u64>,
-    pub quantity: String,
 }
 
 // Implementation blocks

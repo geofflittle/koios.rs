@@ -49,7 +49,10 @@ pub struct PaymentAddressesWithExtendedRequest {
 pub struct AddressTransactionsRequest {
     #[serde(rename = "_addresses")]
     pub addresses: Vec<String>,
-    #[serde(rename = "_after_block_height", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "_after_block_height",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub after_block_height: Option<u64>,
 }
 
@@ -94,7 +97,10 @@ pub struct StakeAddressesRequest {
 pub struct CredentialTransactionsRequest {
     #[serde(rename = "_payment_credentials")]
     pub payment_credentials: Vec<String>,
-    #[serde(rename = "_after_block_height", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "_after_block_height",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub after_block_height: Option<u64>,
 }
 
@@ -236,7 +242,10 @@ impl PaymentAddressesRequest {
 
 impl PaymentAddressesWithExtendedRequest {
     pub fn new(addresses: Vec<String>, extended: Option<bool>) -> Self {
-        Self { addresses, extended }
+        Self {
+            addresses,
+            extended,
+        }
     }
 }
 

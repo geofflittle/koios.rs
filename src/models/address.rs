@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::AssetItem;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AddressInfo {
     pub address: String,
@@ -26,15 +28,6 @@ pub struct AddressUtxo {
     pub asset_list: Vec<AssetItem>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssetItem {
-    pub policy_id: String,
-    pub asset_name: String,
-    pub fingerprint: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub decimals: Option<u64>,
-    pub quantity: String,
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AddressTransaction {
@@ -113,12 +106,7 @@ impl AssetItem {
 }
 
 impl AddressTransaction {
-    pub fn new(
-        tx_hash: String,
-        epoch_no: u64,
-        block_height: u64,
-        block_time: u64,
-    ) -> Self {
+    pub fn new(tx_hash: String, epoch_no: u64, block_height: u64, block_time: u64) -> Self {
         Self {
             tx_hash,
             epoch_no,

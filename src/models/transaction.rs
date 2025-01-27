@@ -1,6 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+use super::{
+    governance::{ProposalWithdrawal, VoterRole},
+    AssetItem, ProposalType, Vote,
+};
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TransactionInfo {
     pub tx_hash: String,
@@ -31,7 +36,7 @@ pub struct TransactionInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub withdrawals: Option<Vec<Withdrawal>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub assets_minted: Option<Vec<AssetMint>>,
+    pub assets_minted: Option<Vec<AssetItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<HashMap<String, serde_json::Value>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -44,7 +49,6 @@ pub struct TransactionInfo {
     pub voting_procedures: Option<Vec<VotingProcedure>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proposal_procedures: Option<Vec<ProposalProcedure>>,
-
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -79,7 +83,6 @@ pub struct ProposalProcedure {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub param_proposal: Option<serde_json::Value>,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TransactionOutput {
@@ -119,23 +122,13 @@ pub struct ReferenceScript {
     pub script_type: String,
     pub bytes: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value: Option<serde_json::Value>
+    pub value: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Withdrawal {
     pub amount: String,
     pub stake_addr: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssetMint {
-    pub policy_id: String,
-    pub asset_name: String,
-    pub fingerprint: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub decimals: Option<u64>,
-    pub quantity: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -214,7 +207,7 @@ pub struct TransactionCbor {
 pub struct TransactionStatus {
     pub tx_hash: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub num_confirmations: Option<u64>
+    pub num_confirmations: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -270,10 +263,11 @@ impl TransactionInfo {
             certificates: None,
             native_scripts: None,
             plutus_contracts: None,
+            voting_procedures: None,
+            proposal_procedures: None,
         }
     }
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TxMetaLabels {

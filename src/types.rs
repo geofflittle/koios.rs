@@ -307,18 +307,18 @@ mod tests {
 
     #[test]
     fn test_stake_address_validation() {
-        let valid = StakeAddress::new("stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz");
+        let valid =
+            StakeAddress::new("stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz");
         let invalid = StakeAddress::new("invalid_address");
-        
+
         assert!(valid.validate());
         assert!(!invalid.validate());
     }
-
     #[test]
     fn test_tx_hash_validation() {
         let valid = TxHash::new("f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
         let invalid = TxHash::new("invalid_hash!");
-        
+
         assert!(valid.validate());
         assert!(!invalid.validate());
     }

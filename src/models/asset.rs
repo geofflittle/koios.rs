@@ -34,7 +34,7 @@ pub struct TokenRegistryMetadata {
     pub url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub logo: Option<String>,
-    pub decimals: u64
+    pub decimals: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -71,10 +71,8 @@ pub struct AssetSummary {
     pub staked_wallets: u64,
     pub unstaked_addresses: u64,
     pub addresses: u64,
-    #[serde(with = "rust_decimal::serde::float")]
     pub active_stake_pct: f64,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PolicyAssetInfo {
@@ -101,11 +99,9 @@ pub struct PolicyAssetList {
     pub decimals: Option<u64>,
 }
 
-// Implementation blocks for key types
 impl AssetInfo {
     pub fn new(
         policy_id: String,
-        asset_name_ascii: String,
         fingerprint: String,
         minting_tx_hash: String,
         total_supply: String,
@@ -116,7 +112,7 @@ impl AssetInfo {
         Self {
             policy_id,
             asset_name: None,
-            asset_name_ascii,
+            asset_name_ascii: None,
             fingerprint,
             minting_tx_hash,
             total_supply,
@@ -202,14 +198,9 @@ impl PolicyAssetMint {
     }
 }
 
-
 // Implementation blocks
 impl AssetTokenRegistry {
-    pub fn new(
-        policy_id: String,
-        asset_name: String,
-        asset_name_ascii: String,
-    ) -> Self {
+    pub fn new(policy_id: String, asset_name: String, asset_name_ascii: String) -> Self {
         Self {
             policy_id,
             asset_name,
@@ -255,4 +246,3 @@ pub struct PolicyAssetAddresses {
     pub stake_address: Option<String>,
     pub quantity: String,
 }
-

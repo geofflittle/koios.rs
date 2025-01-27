@@ -1,5 +1,10 @@
 use serde::{Deserialize, Serialize};
 
+use super::{
+    transaction::{Certificate, NativeScript, PlutusContract, ProposalProcedure, VotingProcedure},
+    AssetItem, TransactionOutput,
+};
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UtxoInfo {
     pub tx_hash: String,
@@ -20,21 +25,10 @@ pub struct UtxoInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference_script: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub asset_list: Option<Vec<AssetListItem>>,
+    pub asset_list: Option<Vec<AssetItem>>,
     pub is_spent: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssetListItem {
-    pub policy_id: String,
-    pub asset_name: String,
-    pub fingerprint: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub decimals: Option<u64>,
-    pub quantity: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BlockTxInfo {
     pub tx_hash: String,
@@ -66,7 +60,7 @@ pub struct BlockTxInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub withdrawals: Option<Vec<Withdrawal>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub assets_minted: Option<Vec<AssetMint>>,
+    pub assets_minted: Option<Vec<AssetItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -80,7 +74,6 @@ pub struct BlockTxInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proposal_procedures: Option<Vec<ProposalProcedure>>,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TxOutput {
@@ -102,14 +95,6 @@ pub struct PaymentAddr {
 pub struct Withdrawal {
     pub amount: String,
     pub stake_addr: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssetMint {
-    pub policy_id: String,
-    pub asset_name: String,
-    pub fingerprint: String,
-    pub quantity: String,
 }
 
 // Implementation blocks

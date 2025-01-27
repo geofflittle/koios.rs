@@ -17,10 +17,7 @@ pub enum Error {
 
     /// API response error
     #[error("API error: {status} - {message}")]
-    Api {
-        status: u16,
-        message: String,
-    },
+    Api { status: u16, message: String },
 
     /// URL parsing error
     #[error("URL parsing error: {0}")]
@@ -29,6 +26,10 @@ pub enum Error {
     /// Parameter validation error
     #[error("Parameter validation error: {0}")]
     Validation(String),
+
+    /// Query string serialization error
+    #[error("Query string error: {0}")]
+    QueryString(#[from] serde_qs::Error),
 
     /// Other errors
     #[error("Other error: {0}")]

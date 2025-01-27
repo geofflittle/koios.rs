@@ -183,7 +183,7 @@ pub struct CommitteeInfo {
     pub proposal_index: u64,
     pub quorum_numerator: u64,
     pub quorum_denominator: u64,
-    pub members: Vec<CommitteeMember>
+    pub members: Vec<CommitteeMember>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CommitteeMember {

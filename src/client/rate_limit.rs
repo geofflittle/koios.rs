@@ -1,11 +1,24 @@
 // src/client/rate_limit.rs
 
 use governor::{
-    clock::DefaultClock,
+    clock::{Clock, DefaultClock},
     state::{InMemoryState, NotKeyed},
     RateLimiter as Governor,
 };
 use std::sync::Arc;
+use std::time::Duration;
+
+/// Custom rate limit error type
+#[derive(Debug)]
+pub struct RateLimitError {
+    wait_time: Duration,
+}
+
+impl RateLimitError {
+    pub fn wait_time(&self) -> Duration {
+        self.wait_time
+    }
+}
 
 /// Rate limiter implementation for the API client
 #[derive(Debug, Clone)]
@@ -22,14 +35,15 @@ impl RateLimiter {
     }
 
     /// Check if a request can be made
-    pub async fn check(&self) -> Result<(), governor::error::RateLimitError> {
-        self.limiter.check()
+    pub async fn check(&self) -> Result<(), RateLimitError> {
+        self.limiter.check().map_err(|negative| RateLimitError {
+            wait_time: negative.wait_time_from(self.limiter.clock().now()),
+        })
     }
 }
 
 impl Default for RateLimiter {
     fn default() -> Self {
-        use nonzero_ext::nonzero;
-        Self::new(governor::Quota::per_second(nonzero!(100u32)))
+        Self::new(governor::Quota::per_second(100u32.try_into().unwrap()))
     }
 }

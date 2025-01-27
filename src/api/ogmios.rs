@@ -1,27 +1,24 @@
 use crate::{
     error::Result,
-    models::{
-        network::OgmiosTip,
-        requests::OgmiosRequest,
-    },
+    models::{network::OgmiosTip, requests::OgmiosRequest},
     Client,
 };
 use serde_json::Value;
 
 impl Client {
     /// Query the Ogmios service with a custom request
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `method` - The Ogmios method to call
     /// * `params` - Optional parameters for the method
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use serde_json::json;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -41,17 +38,13 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn query_ogmios(
-        &self,
-        method: &str,
-        params: Option<Value>,
-    ) -> Result<OgmiosTip> {
+    pub async fn query_ogmios(&self, method: &str, params: Option<Value>) -> Result<OgmiosTip> {
         let request = if let Some(params) = params {
             OgmiosRequest::with_params(method.to_string(), params)
         } else {
             OgmiosRequest::new(method.to_string())
         };
-        
+
         self.post("/ogmios", &request).await
     }
 }
@@ -59,9 +52,9 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path, header, body_json};
     use serde_json::json;
+    use wiremock::matchers::{body_json, header, method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_query_ogmios_tip() {
@@ -141,7 +134,10 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let response = client.query_ogmios("testMethod", Some(params)).await.unwrap();
+        let response = client
+            .query_ogmios("testMethod", Some(params))
+            .await
+            .unwrap();
         assert_eq!(response.result.slot, 42000000);
         assert_eq!(
             response.result.id,

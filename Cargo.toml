@@ -1,7 +1,7 @@
 [package]
 name = "koios-sdk"
 version = "0.1.0"
-edition = "2021"  # This fixes the async fn issue
+edition = "2021"                                     # This fixes the async fn issue
 authors = ["Your Name <your.email@example.com>"]
 description = "A Rust SDK for the Koios Cardano API"
 license = "Apache-2.0"
@@ -54,7 +54,7 @@ tokio-test = "0.4.4"
 wiremock = "0.6.2"
 pretty_assertions = "1.4.1"
 test-log = { version = "0.2.17", features = ["trace"] }
-rand = "0.8.5"
+rand = "0.9.0"
 
 [features]
 default = ["rustls-tls"]

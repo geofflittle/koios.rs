@@ -36,9 +36,7 @@ impl Client {
 
     /// Create a new client with custom configuration
     pub(crate) fn with_config(config: Config) -> Result<Self> {
-        let http_client = ReqwestClient::builder()
-            .timeout(config.timeout)
-            .build()?;
+        let http_client = ReqwestClient::builder().timeout(config.timeout).build()?;
 
         Ok(Self {
             http_client,
@@ -64,7 +62,10 @@ impl Client {
         T: DeserializeOwned,
     {
         // Apply rate limiting
-        self.rate_limiter.check().await.map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
+        self.rate_limiter
+            .check()
+            .await
+            .map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
 
         let url = format!("{}{}", self.base_url, endpoint);
         let mut request = self.http_client.get(&url);
@@ -78,7 +79,10 @@ impl Client {
         match response.status() {
             StatusCode::OK => Ok(response.json().await?),
             status => {
-                let message = response.text().await.unwrap_or_else(|_| "Unknown error".to_string());
+                let message = response
+                    .text()
+                    .await
+                    .unwrap_or_else(|_| "Unknown error".to_string());
                 Err(Error::Api {
                     status: status.as_u16(),
                     message,
@@ -94,7 +98,10 @@ impl Client {
         B: Serialize,
     {
         // Apply rate limiting
-        self.rate_limiter.check().await.map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
+        self.rate_limiter
+            .check()
+            .await
+            .map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
 
         let url = format!("{}{}", self.base_url, endpoint);
         let mut request = self.http_client.post(&url).json(body);
@@ -108,7 +115,10 @@ impl Client {
         match response.status() {
             StatusCode::OK => Ok(response.json().await?),
             status => {
-                let message = response.text().await.unwrap_or_else(|_| "Unknown error".to_string());
+                let message = response
+                    .text()
+                    .await
+                    .unwrap_or_else(|_| "Unknown error".to_string());
                 Err(Error::Api {
                     status: status.as_u16(),
                     message,
@@ -123,10 +133,14 @@ impl Client {
         T: DeserializeOwned,
     {
         // Apply rate limiting
-        self.rate_limiter.check().await.map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
+        self.rate_limiter
+            .check()
+            .await
+            .map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
 
         let url = format!("{}{}", self.base_url, endpoint);
-        let mut request = self.http_client
+        let mut request = self
+            .http_client
             .post(&url)
             .header("Content-Type", "application/cbor")
             .body(data.to_vec());
@@ -140,7 +154,10 @@ impl Client {
         match response.status() {
             StatusCode::OK | StatusCode::ACCEPTED => Ok(response.json().await?),
             status => {
-                let message = response.text().await.unwrap_or_else(|_| "Unknown error".to_string());
+                let message = response
+                    .text()
+                    .await
+                    .unwrap_or_else(|_| "Unknown error".to_string());
                 Err(Error::Api {
                     status: status.as_u16(),
                     message,
@@ -153,9 +170,9 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path};
     use serde_json::json;
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_request() {

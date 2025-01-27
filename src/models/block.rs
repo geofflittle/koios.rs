@@ -18,7 +18,7 @@ pub struct Block {
     pub op_cert_counter: u64,
     pub proto_major: u64,
     pub proto_minor: u64,
-    pub parent_hash: String
+    pub parent_hash: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

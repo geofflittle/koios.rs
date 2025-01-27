@@ -1,26 +1,29 @@
+use crate::error::{Error, Result};
 use crate::{
-    error::Result,
     models::{
-        transaction::{TransactionInfo, TransactionCbor, TransactionMetadata, TxMetaLabels, TransactionStatus},
-        utxo::UtxoInfo,
         requests::{TransactionIdsRequest, TransactionInfoRequest, UtxoRefsWithExtendedRequest},
+        transaction::{
+            TransactionCbor, TransactionInfo, TransactionMetadata, TransactionStatus, TxMetaLabels,
+        },
+        utxo::UtxoInfo,
     },
     Client,
 };
+use reqwest::StatusCode;
 
 impl Client {
     /// Get UTxO set for requested UTxO references
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `utxo_refs` - List of UTxO references to query
     /// * `extended` - Optional flag to include extended information
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -30,7 +33,11 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_utxo_info(&self, utxo_refs: &[String], extended: Option<bool>) -> Result<Vec<UtxoInfo>> {
+    pub async fn get_utxo_info(
+        &self,
+        utxo_refs: &[String],
+        extended: Option<bool>,
+    ) -> Result<Vec<UtxoInfo>> {
         let request = UtxoRefsWithExtendedRequest {
             utxo_refs: utxo_refs.to_vec(),
             extended,
@@ -39,16 +46,16 @@ impl Client {
     }
 
     /// Get raw transaction(s) in CBOR format
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `tx_hashes` - List of transaction hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -66,18 +73,18 @@ impl Client {
     }
 
     /// Get detailed information about transaction(s)
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `tx_hashes` - List of transaction hashes to query
     /// * `options` - Optional parameters for customizing the response
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::models::requests::TransactionInfoRequest;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -92,21 +99,24 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_transaction_info(&self, options: &TransactionInfoRequest) -> Result<Vec<TransactionInfo>> {
+    pub async fn get_transaction_info(
+        &self,
+        options: &TransactionInfoRequest,
+    ) -> Result<Vec<TransactionInfo>> {
         self.post("/tx_info", options).await
     }
 
     /// Get metadata information (if any) for given transaction(s)
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `tx_hashes` - List of transaction hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -116,7 +126,10 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_transaction_metadata(&self, tx_hashes: &[String]) -> Result<Vec<TransactionMetadata>> {
+    pub async fn get_transaction_metadata(
+        &self,
+        tx_hashes: &[String],
+    ) -> Result<Vec<TransactionMetadata>> {
         let request = TransactionIdsRequest {
             tx_hashes: tx_hashes.to_vec(),
         };
@@ -124,12 +137,12 @@ impl Client {
     }
 
     /// Get a list of all transaction metalabels
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -146,39 +159,59 @@ impl Client {
     /// 
     /// # Arguments
     /// 
-    /// * `cbor_data` - Raw CBOR data of the transaction
+    /// * `cbor_data` - Raw CBOR data of the serialized transaction
     /// 
-    /// # Examples
+    /// # Returns
     /// 
-    /// ```no_run
-    /// use koios_sdk::Client;
+    /// The transaction ID as a hex string on success
     /// 
-    /// #[tokio::main]
-    /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    ///     let client = Client::new()?;
-    ///     let cbor_data = vec![0x1, 0x2, 0x3]; // Example CBOR data
-    ///     let tx_hash = client.submit_transaction(&cbor_data).await?;
-    ///     println!("Submitted transaction hash: {}", tx_hash);
-    ///     Ok(())
-    /// }
-    /// ```
+    /// # Errors
+    /// 
+    /// Returns an error if:
+    /// - The request fails
+    /// - The server returns a non-202 status code
+    /// - The response is not a valid transaction ID
     pub async fn submit_transaction(&self, cbor_data: &[u8]) -> Result<String> {
-        // Create a custom request for CBOR data
-        let mut request = self.http_client
-            .post(&format!("{}/submittx", self.base_url))
+        // Build URL from base URL
+        let url = format!("{}/submittx", self.base_url());
+
+        // Create request with CBOR data
+        let mut request = reqwest::Client::new()
+            .post(&url)
             .header("Content-Type", "application/cbor")
             .body(cbor_data.to_vec());
 
-        if let Some(token) = &self.auth_token {
+        // Add authorization if token is present
+        if let Some(token) = self.auth_token() {
             request = request.header("Authorization", format!("Bearer {}", token));
         }
 
+        // Send request and handle response
         let response = request.send().await?;
         
         match response.status() {
-            reqwest::StatusCode::ACCEPTED => Ok(response.text().await?),
+            StatusCode::ACCEPTED => {
+                let tx_id: String = response.text().await?;
+                
+                // Validate transaction ID format (64 character hex string)
+                if tx_id.len() == 64 && tx_id.chars().all(|c| c.is_ascii_hexdigit()) {
+                    Ok(tx_id)
+                } else {
+                    Err(Error::Api {
+                        status: 500,
+                        message: "Invalid transaction ID format in response".to_string(),
+                    })
+                }
+            },
+            StatusCode::BAD_REQUEST => {
+                let message: String = response.text().await.unwrap_or_else(|_| "Transaction submission failed".to_string());
+                Err(Error::Api {
+                    status: 400,
+                    message,
+                })
+            },
             status => {
-                let message = response.text().await.unwrap_or_else(|_| "Unknown error".to_string());
+                let message: String = response.text().await.unwrap_or_else(|_| "Unknown error".to_string());
                 Err(Error::Api {
                     status: status.as_u16(),
                     message,
@@ -186,18 +219,17 @@ impl Client {
             }
         }
     }
-
     /// Get the number of block confirmations for a given transaction hash list
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `tx_hashes` - List of transaction hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -207,7 +239,10 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_transaction_status(&self, tx_hashes: &[String]) -> Result<Vec<TransactionStatus>> {
+    pub async fn get_transaction_status(
+        &self,
+        tx_hashes: &[String],
+    ) -> Result<Vec<TransactionStatus>> {
         let request = TransactionIdsRequest {
             tx_hashes: tx_hashes.to_vec(),
         };
@@ -218,9 +253,9 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path};
     use serde_json::json;
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_transaction_metadata() {
@@ -246,7 +281,10 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let response = client.get_transaction_metadata(&[tx_hash.to_string()]).await.unwrap();
+        let response = client
+            .get_transaction_metadata(&[tx_hash.to_string()])
+            .await
+            .unwrap();
         assert_eq!(response.len(), 1);
         assert_eq!(response[0].tx_hash, tx_hash);
     }

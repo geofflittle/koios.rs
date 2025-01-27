@@ -49,15 +49,16 @@ impl Client {
         if let Some(include_next) = include_next_epoch {
             query_params.push(("_include_next_epoch", include_next.value().to_string()));
         }
-
+    
         let query_string = if !query_params.is_empty() {
             format!("?{}", serde_qs::to_string(&query_params)?)
         } else {
             String::new()
         };
-
+    
         self.get(&format!("/epoch_info{}", query_string)).await
     }
+    
 
     /// Get the protocol parameters for specific epoch, returns information about all epochs if no epoch specified
     /// 

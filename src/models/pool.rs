@@ -1,5 +1,22 @@
 use serde::{Deserialize, Serialize};
 
+use super::Vote;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PoolMetadata {
+    pub name: String,
+    pub ticker: String,
+    pub homepage: String,
+    pub description: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PoolStatus {
+    Registered,
+    Retiring,
+    Retired,
+}
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PoolInfo {
     pub pool_id_bech32: String,
@@ -142,14 +159,6 @@ pub struct PoolVotes {
     pub meta_hash: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "PascalCase")]
-pub enum Vote {
-    Yes,
-    No,
-    Abstain,
-}
-
 // Implementation blocks
 impl PoolHistoryInfo {
     pub fn new(
@@ -272,14 +281,6 @@ pub struct RelayInfo {
     pub ipv6: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<u16>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PoolDelegator {
-    pub stake_address: String,
-    pub amount: String,
-    pub active_epoch_no: u64,
-    pub latest_delegation_tx_hash: String,
 }
 
 // Implementation blocks

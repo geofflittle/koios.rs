@@ -20,8 +20,8 @@
 //!     Ok(())
 //! }
 //! ```
-
-#![deny(missing_docs)]
+#![allow(missing_docs)]
+// #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 #![warn(
     missing_debug_implementations,

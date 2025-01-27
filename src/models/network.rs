@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+
+use super::ProposalType;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Tip {
@@ -42,15 +43,6 @@ pub struct Totals {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ParamUpdate {
-    pub tx_hash: String,
-    pub block_height: u64,
-    pub block_time: u64,
-    pub epoch_no: u64,
-    pub data: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CliProtocolParams {
     pub collateral_percentage: u64,
     pub max_block_body_size: u64,
@@ -80,18 +72,6 @@ pub struct ProtocolVersion {
     pub minor: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ReserveWithdrawal {
-    pub epoch_no: u64,
-    pub epoch_slot: u64,
-    pub tx_hash: String,
-    pub block_hash: String,
-    pub block_height: u64,
-    pub amount: String,
-    pub stake_address: String,
-    pub earned_epoch: u64,
-    pub spendable_epoch: u64,
-}
 
 // Implement conversion traits and custom methods
 impl Tip {
@@ -191,32 +171,6 @@ impl OgmiosTip {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CliProtocolParams {
-    pub collateral_percentage: u64,
-    pub max_block_body_size: u64,
-    pub max_block_header_size: u64,
-    pub max_collateral_inputs: u64,
-    pub max_tx_size: u64,
-    pub max_value_size: u64,
-    pub min_pool_cost: u64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub min_utxo_value: Option<u64>,
-    #[serde(with = "rust_decimal::serde::float")]
-    pub monetary_expansion: f64,
-    #[serde(with = "rust_decimal::serde::float")]
-    pub pool_pledge_influence: f64,
-    pub pool_retire_max_epoch: u64,
-    pub protocol_version: ProtocolVersion,
-    pub stake_address_deposit: u64,
-    pub stake_pool_deposit: u64,
-    pub stake_pool_target_num: u64,
-    #[serde(with = "rust_decimal::serde::float")]
-    pub treasury_cut: f64,
-    pub tx_fee_fixed: u64,
-    pub tx_fee_per_byte: u64,
-    pub utxo_cost_per_byte: u64,
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProposalVotingSummary {

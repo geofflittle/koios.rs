@@ -2,13 +2,10 @@ use crate::{
     error::Result,
     models::{
         asset::{
-            AssetList, PolicyAssetList, AssetTokenRegistry, AssetInfo, 
-            AssetHistory,
-        },
-        utxo::UtxoInfo,
-        requests::{AssetListRequest, AssetListWithExtendedRequest},
+            AssetHistory, AssetInfo, AssetList, AssetTokenRegistry, PolicyAssetList
+        }, requests::{AssetListRequest, AssetListWithExtendedRequest}, utxo::UtxoInfo, AddressTransaction, AssetNftAddress, AssetSummary, PolicyAssetAddresses, PolicyAssetInfo, PolicyAssetMint
     },
-    types::{AssetPolicy, AssetName},
+    types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft},
     Client,
 };
 

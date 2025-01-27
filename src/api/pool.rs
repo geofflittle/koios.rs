@@ -1,11 +1,9 @@
 use crate::{
     error::Result,
-    models::pool::{
-        PoolList, PoolInfo, PoolSnapshot, PoolDelegator,
-        PoolDelegatorsHistory,
-    },
-    models::requests::PoolIdsRequest,
-    types::{PoolBech32, EpochNo},
+    models::{pool::{
+        PoolDelegator, PoolDelegatorsHistory, PoolInfo, PoolList, PoolSnapshot
+    }, requests::PoolIdsRequest, PoolHistoryInfo, PoolIdsOptionalRequest, PoolMetadataInfo, PoolRegistration, PoolRelay, PoolUpdate, PoolVotes},
+    types::{EpochNo, PoolBech32},
     Client,
 };
 
