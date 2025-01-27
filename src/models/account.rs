@@ -26,7 +26,7 @@ pub struct AccountInfo {
     pub treasury: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum AccountStatus {
     Registered,
@@ -49,7 +49,7 @@ pub struct RewardInfo {
     pub pool_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum RewardType {
     Member,
@@ -74,7 +74,7 @@ pub struct AccountUpdate {
     pub block_time: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum AccountActionType {
     Registration,

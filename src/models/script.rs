@@ -16,7 +16,7 @@ pub struct ScriptInfo {
     pub size: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum ScriptType {
     PlutusV1,
@@ -54,7 +54,7 @@ pub enum RedeemerUnitValue {
     Number(u64),
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum RedeemerPurpose {
     Spend,

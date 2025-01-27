@@ -67,7 +67,7 @@ pub struct DrepUpdate {
     pub meta_json: Option<serde_json::Value>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum DrepAction {
     Updated,
@@ -89,7 +89,7 @@ pub struct DrepVote {
     pub meta_hash: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 pub enum Vote {
     Yes,
     No,
@@ -135,7 +135,7 @@ pub struct ProposalList {
     pub param_proposal: Option<serde_json::Value>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum ProposalType {
     ParameterChange,
@@ -167,7 +167,7 @@ pub struct ProposalVote {
     pub meta_hash: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum VoterRole {
     ConstitutionalCommittee,
@@ -197,7 +197,7 @@ pub struct CommitteeMember {
     pub expiration_epoch: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum CommitteeMemberStatus {
     Authorized,

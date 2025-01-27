@@ -10,7 +10,7 @@ pub struct PoolMetadata {
     pub description: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum PoolStatus {
     Registered,
@@ -130,7 +130,7 @@ pub struct PoolSnapshot {
     pub active_stake: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "PascalCase")]
 pub enum SnapshotType {
     Mark,
@@ -256,7 +256,7 @@ pub struct PoolUpdate {
     pub retiring_epoch: Option<u64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum UpdateType {
     Registration,
