@@ -126,10 +126,7 @@ impl Client {
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<EpochBlockProtocol>> {
         let endpoint = match epoch_no {
-            Some(epoch) => format!(
-                "/epoch_block_protocols?_epoch_no={}",
-                encode(epoch.value())
-            ),
+            Some(epoch) => format!("/epoch_block_protocols?_epoch_no={}", encode(epoch.value())),
             None => "/epoch_block_protocols".to_string(),
         };
         self.get(&endpoint).await

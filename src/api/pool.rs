@@ -202,10 +202,7 @@ impl Client {
         pool_bech32: &PoolBech32,
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<PoolHistoryInfo>> {
-        let mut endpoint = format!(
-            "/pool_history?_pool_bech32={}",
-            encode(pool_bech32.value())
-        );
+        let mut endpoint = format!("/pool_history?_pool_bech32={}", encode(pool_bech32.value()));
 
         if let Some(epoch) = epoch_no {
             endpoint.push_str(&format!("&_epoch_no={}", encode(epoch.value())));

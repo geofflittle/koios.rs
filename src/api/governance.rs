@@ -218,11 +218,8 @@ impl Client {
     /// }
     /// ```
     pub async fn get_drep_votes(&self, drep_id: &DrepId) -> Result<Vec<DrepVote>> {
-        self.get(&format!(
-            "/drep_votes?_drep_id={}",
-            encode(drep_id.value())
-        ))
-        .await
+        self.get(&format!("/drep_votes?_drep_id={}", encode(drep_id.value())))
+            .await
     }
 
     /// Get information about active committee and its members
