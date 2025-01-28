@@ -1,9 +1,6 @@
 // tests/address_tests.rs
 
-use koios_sdk::{
-    models::address::{AddressAsset, AddressInfo, AddressTransaction},
-    Client,
-};
+use koios_sdk::Client;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
