@@ -1,6 +1,6 @@
 [package]
 name = "koios-sdk"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"                                    
 authors = ["Mert Köklü <kklumert@gmail.com>"]
 description = "A Rust SDK for the Koios Cardano API"
