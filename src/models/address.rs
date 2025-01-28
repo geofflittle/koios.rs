@@ -28,7 +28,6 @@ pub struct AddressUtxo {
     pub asset_list: Vec<AssetItem>,
 }
 
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AddressTransaction {
     pub tx_hash: String,

@@ -169,7 +169,6 @@ impl ScriptList {
     }
 }
 
-
 impl TxUtxos {
     pub fn new(tx_hash: String) -> Self {
         Self {

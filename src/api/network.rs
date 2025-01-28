@@ -1,8 +1,6 @@
 use crate::{
     error::Result,
-    models::network::{
-        Tip, Genesis, Totals, ParamUpdate, CliProtocolParams, ReserveWithdrawal
-    },
+    models::network::{CliProtocolParams, Genesis, ParamUpdate, ReserveWithdrawal, Tip, Totals},
     types::EpochNo,
     Client,
 };
@@ -28,7 +26,7 @@ impl Client {
         };
         self.get(&endpoint).await
     }
-    
+
     /// Get all parameter update proposals submitted to the chain starting Shelley era
     pub async fn get_param_updates(&self) -> Result<Vec<ParamUpdate>> {
         self.get("/param_updates").await

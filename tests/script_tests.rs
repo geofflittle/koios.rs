@@ -1,16 +1,14 @@
 // tests/script_tests.rs
 
 use koios_sdk::{
+    models::script::{RedeemerPurpose, ScriptType},
+    types::{Extended, ScriptHash},
     Client,
-    models::script::{
-            RedeemerPurpose, ScriptType
-        },
-    types::{ScriptHash, Extended},
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
-    matchers::{method, path, header, body_json, query_param},
+    matchers::{body_json, header, method, path, query_param},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -28,9 +26,8 @@ async fn setup_test_client() -> (MockServer, Client) {
 async fn test_get_script_info() {
     let (mock_server, client) = setup_test_client().await;
 
-    let script_hashes = vec![
-        "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656".to_string()
-    ];
+    let script_hashes =
+        vec!["67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656".to_string()];
 
     let mock_response = json!([{
         "script_hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
@@ -56,8 +53,14 @@ async fn test_get_script_info() {
 
     let response = client.get_script_info(&script_hashes).await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].script_hash.as_ref().unwrap(), "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656");
-    assert_eq!(response[0].creation_tx_hash, "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541");
+    assert_eq!(
+        response[0].script_hash.as_ref().unwrap(),
+        "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656"
+    );
+    assert_eq!(
+        response[0].creation_tx_hash,
+        "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
+    );
     assert_eq!(response[0].script_type, ScriptType::PlutusV1);
     assert_eq!(response[0].size, 42);
 }
@@ -81,7 +84,10 @@ async fn test_get_native_script_list() {
 
     let response = client.get_native_script_list().await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].script_hash, "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656");
+    assert_eq!(
+        response[0].script_hash,
+        "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656"
+    );
     assert_eq!(response[0].script_type, ScriptType::Timelock);
 }
 
@@ -104,7 +110,10 @@ async fn test_get_plutus_script_list() {
 
     let response = client.get_plutus_script_list().await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].script_hash, "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656");
+    assert_eq!(
+        response[0].script_hash,
+        "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656"
+    );
     assert_eq!(response[0].script_type, ScriptType::PlutusV1);
 }
 
@@ -138,13 +147,19 @@ async fn test_get_script_redeemers() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_script_redeemers(&ScriptHash::new(script_hash)).await.unwrap();
+    let response = client
+        .get_script_redeemers(&ScriptHash::new(script_hash))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].script_hash, script_hash);
     assert_eq!(response[0].redeemers.len(), 1);
-    
+
     let redeemer = &response[0].redeemers[0];
-    assert_eq!(redeemer.tx_hash, "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541");
+    assert_eq!(
+        redeemer.tx_hash,
+        "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
+    );
     assert_eq!(redeemer.fee, "500000");
     assert_eq!(redeemer.purpose, RedeemerPurpose::Spend);
     assert_eq!(redeemer.datum_hash.as_ref().unwrap(), "ab01cd23");
@@ -181,9 +196,15 @@ async fn test_get_script_utxos() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_script_utxos(&script_hash, Some(Extended(true))).await.unwrap();
+    let response = client
+        .get_script_utxos(&script_hash, Some(Extended(true)))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541");
+    assert_eq!(
+        response[0].tx_hash,
+        "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
+    );
     assert_eq!(response[0].value, "12345678");
     assert!(!response[0].is_spent);
 }
@@ -228,7 +249,10 @@ async fn test_script_not_found() {
         .mount(&mock_server)
         .await;
 
-    let error = client.get_script_utxos(&script_hash, None).await.unwrap_err();
+    let error = client
+        .get_script_utxos(&script_hash, None)
+        .await
+        .unwrap_err();
     match error {
         koios_sdk::error::Error::Api { status, message } => {
             assert_eq!(status, 404);
@@ -293,7 +317,7 @@ async fn test_script_info_and_redeemers_integration() {
 
     // Create ScriptHash instance before join
     let script_hash = ScriptHash::new(script_hash);
-    
+
     // Execute both requests concurrently
     let (info, redeemers) = tokio::join!(
         client.get_script_info(&script_hashes),
@@ -308,7 +332,10 @@ async fn test_script_info_and_redeemers_integration() {
     assert_eq!(redeemers.len(), 1);
     assert_eq!(info[0].script_hash.as_ref().unwrap(), script_hash.value());
     assert_eq!(redeemers[0].script_hash, script_hash.value());
-    assert_eq!(redeemers[0].redeemers[0].tx_hash, "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541");
+    assert_eq!(
+        redeemers[0].redeemers[0].tx_hash,
+        "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
+    );
 }
 
 // Batch operation tests
@@ -318,7 +345,7 @@ async fn test_batch_script_info() {
 
     let script_hashes = vec![
         "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656".to_string(),
-        "77f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678657".to_string()
+        "77f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678657".to_string(),
     ];
 
     let mock_response = json!([
@@ -360,11 +387,17 @@ async fn test_batch_script_info() {
     assert_eq!(response.len(), 2);
 
     // Verify first script
-    assert_eq!(response[0].script_hash.as_ref().unwrap(), "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656");
+    assert_eq!(
+        response[0].script_hash.as_ref().unwrap(),
+        "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656"
+    );
     assert_eq!(response[0].script_type, ScriptType::PlutusV1);
 
     // Verify second script
-    assert_eq!(response[1].script_hash.as_ref().unwrap(), "77f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678657");
+    assert_eq!(
+        response[1].script_hash.as_ref().unwrap(),
+        "77f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678657"
+    );
     assert_eq!(response[1].script_type, ScriptType::PlutusV2);
 }
 
@@ -403,9 +436,12 @@ async fn test_script_redeemer_with_inline_datum() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_script_redeemers(&ScriptHash::new(script_hash)).await.unwrap();
+    let response = client
+        .get_script_redeemers(&ScriptHash::new(script_hash))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    
+
     let redeemer = &response[0].redeemers[0];
     assert_eq!(redeemer.purpose, RedeemerPurpose::Mint);
     assert!(redeemer.datum_hash.is_none());
@@ -447,18 +483,25 @@ async fn test_script_utxos_with_reference_script() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_script_utxos(&script_hash, Some(Extended(true))).await.unwrap();
+    let response = client
+        .get_script_utxos(&script_hash, Some(Extended(true)))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert!(response[0].reference_script.is_some());
     let reference_script = response[0].reference_script.as_ref().unwrap();
-    assert_eq!(reference_script.get("hash").unwrap().as_str().unwrap(), script_hash.value());
+    assert_eq!(
+        reference_script.get("hash").unwrap().as_str().unwrap(),
+        script_hash.value()
+    );
 }
 
 #[tokio::test]
 async fn test_script_types_validation() {
     let (mock_server, client) = setup_test_client().await;
 
-    let script_hashes = vec!["67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656".to_string()];
+    let script_hashes =
+        vec!["67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656".to_string()];
 
     // Test each script type separately to avoid mock interference
     let script_types = vec![
@@ -489,14 +532,15 @@ async fn test_script_types_validation() {
                 "_script_hashes": &script_hashes
             })))
             .respond_with(ResponseTemplate::new(200).set_body_json(&mock_response))
-            .expect(1)  // Expect exactly one call
+            .expect(1) // Expect exactly one call
             .mount_as_scoped(&mock_server)
             .await;
 
         let response = client.get_script_info(&script_hashes).await.unwrap();
         assert_eq!(response.len(), 1);
-        assert_eq!(response[0].script_type, expected_type, 
-            "Script type mismatch for input '{}': expected {:?}, got {:?}", 
+        assert_eq!(
+            response[0].script_type, expected_type,
+            "Script type mismatch for input '{}': expected {:?}, got {:?}",
             type_str, expected_type, response[0].script_type
         );
     }

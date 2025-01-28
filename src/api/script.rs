@@ -1,7 +1,9 @@
 use crate::{
     error::Result,
     models::{
-        requests::ScriptHashesRequest, script::{ScriptInfo, ScriptList, ScriptRedeemer}, UtxoInfo
+        requests::ScriptHashesRequest,
+        script::{ScriptInfo, ScriptList, ScriptRedeemer},
+        UtxoInfo,
     },
     types::{Extended, ScriptHash},
     Client,
@@ -9,16 +11,16 @@ use crate::{
 
 impl Client {
     /// Get list of script information for given script hashes
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `script_hashes` - List of script hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -36,12 +38,12 @@ impl Client {
     }
 
     /// Get list of all existing native script hashes along with their creation transaction hashes
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -55,12 +57,12 @@ impl Client {
     }
 
     /// Get list of all existing Plutus script hashes along with their creation transaction hashes
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -74,17 +76,17 @@ impl Client {
     }
 
     /// Get list of all redeemers for a given script hash
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `script_hash` - Script hash to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::ScriptHash;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -96,23 +98,30 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_script_redeemers(&self, script_hash: &ScriptHash) -> Result<Vec<ScriptRedeemer>> {
-        self.get(&format!("/script_redeemers?_script_hash={}", script_hash.value())).await
+    pub async fn get_script_redeemers(
+        &self,
+        script_hash: &ScriptHash,
+    ) -> Result<Vec<ScriptRedeemer>> {
+        self.get(&format!(
+            "/script_redeemers?_script_hash={}",
+            script_hash.value()
+        ))
+        .await
     }
 
     /// Get list of all UTXOs for a given script hash
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `script_hash` - Script hash to query
     /// * `extended` - Optional flag to include extended information
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{ScriptHash, Extended};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -130,7 +139,7 @@ impl Client {
         extended: Option<Extended>,
     ) -> Result<Vec<UtxoInfo>> {
         let mut endpoint = format!("/script_utxos?_script_hash={}", script_hash.value());
-        
+
         if let Some(ext) = extended {
             endpoint.push_str(&format!("&_extended={}", ext.value()));
         }
@@ -142,9 +151,9 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path, query_param};
     use serde_json::json;
+    use wiremock::matchers::{method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_plutus_script_list() {
@@ -169,7 +178,10 @@ mod tests {
 
         let response = client.get_plutus_script_list().await.unwrap();
         assert_eq!(response.len(), 1);
-        assert_eq!(response[0].script_hash, "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656");
+        assert_eq!(
+            response[0].script_hash,
+            "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656"
+        );
     }
 
     #[tokio::test]
@@ -202,7 +214,10 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let response = client.get_script_redeemers(&ScriptHash::new(script_hash)).await.unwrap();
+        let response = client
+            .get_script_redeemers(&ScriptHash::new(script_hash))
+            .await
+            .unwrap();
         assert_eq!(response.len(), 1);
         assert_eq!(response[0].script_hash, script_hash);
     }

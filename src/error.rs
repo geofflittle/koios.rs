@@ -37,7 +37,6 @@ pub enum Error {
 
     #[error("JSON-RPC error: {code} - {message}")]
     JsonRpc { code: i64, message: String },
-
 }
 
 /// Result type for Koios API operations

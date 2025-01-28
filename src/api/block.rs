@@ -2,19 +2,20 @@ use crate::{
     error::Result,
     models::{
         block::{Block, BlockInfo, BlockTransaction, BlockTransactionCbor},
-        transaction::TransactionInfo, BlockHashesRequest, BlockTxInfoRequest,
+        transaction::TransactionInfo,
+        BlockHashesRequest, BlockTxInfoRequest,
     },
     Client,
 };
 
 impl Client {
     /// Get summarized details about all blocks (paginated - latest first)
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -28,16 +29,16 @@ impl Client {
     }
 
     /// Get detailed information about specific blocks
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `block_hashes` - Vector of block hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -57,16 +58,16 @@ impl Client {
     }
 
     /// Get a list of all transactions included in provided blocks
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `block_hashes` - Vector of block hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -78,7 +79,10 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_block_transactions(&self, block_hashes: &[String]) -> Result<Vec<BlockTransaction>> {
+    pub async fn get_block_transactions(
+        &self,
+        block_hashes: &[String],
+    ) -> Result<Vec<BlockTransaction>> {
         let request = BlockHashesRequest {
             block_hashes: block_hashes.to_vec(),
         };
@@ -86,16 +90,16 @@ impl Client {
     }
 
     /// Get raw CBOR data for all transactions within requested blocks
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `block_hashes` - Vector of block hashes to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -107,7 +111,10 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_block_transaction_cbor(&self, block_hashes: &[String]) -> Result<Vec<BlockTransactionCbor>> {
+    pub async fn get_block_transaction_cbor(
+        &self,
+        block_hashes: &[String],
+    ) -> Result<Vec<BlockTransactionCbor>> {
         let request = BlockHashesRequest {
             block_hashes: block_hashes.to_vec(),
         };
@@ -115,18 +122,18 @@ impl Client {
     }
 
     /// Get detailed information about transactions for requested blocks
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `block_hashes` - Vector of block hashes to query
     /// * `options` - Optional parameters for customizing the response
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::models::BlockTxInfoRequest;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -145,7 +152,10 @@ impl Client {
     /// }
     /// ```
     #[deprecated(note = "This endpoint is deprecated in the Koios API")]
-    pub async fn get_block_transaction_info(&self, options: &BlockTxInfoRequest) -> Result<Vec<TransactionInfo>> {
+    pub async fn get_block_transaction_info(
+        &self,
+        options: &BlockTxInfoRequest,
+    ) -> Result<Vec<TransactionInfo>> {
         self.post("/block_tx_info", options).await
     }
 }
@@ -154,9 +164,9 @@ impl Client {
 mod tests {
     use crate::Client;
     use pretty_assertions::assert_eq;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path};
     use serde_json::json;
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_blocks() {
@@ -190,7 +200,10 @@ mod tests {
 
         let response = client.get_blocks().await.unwrap();
         assert_eq!(response.len(), 1);
-        assert_eq!(response[0].hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+        assert_eq!(
+            response[0].hash,
+            "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+        );
     }
 
     // Add more tests for other endpoints...

@@ -1,7 +1,8 @@
-use serde::{Deserialize, Serialize};
 use super::{
-    transaction::{Certificate, NativeScript, PlutusContract, ProposalProcedure, VotingProcedure}, AssetItem, PaymentAddress, TransactionOutput, Withdrawal
+    transaction::{Certificate, NativeScript, PlutusContract, ProposalProcedure, VotingProcedure},
+    AssetItem, PaymentAddress, TransactionOutput, Withdrawal,
 };
+use serde::{Deserialize, Serialize};
 
 // Fix missing fields in Block struct
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -106,7 +107,6 @@ impl Block {
         }
     }
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BlockTxInfo {

@@ -3,8 +3,10 @@ use crate::{
     models::{
         address::{AddressAsset, AddressInfo, AddressTransaction},
         requests::{
-            AddressTransactionsRequest, CredentialTransactionsRequest, CredentialUtxosRequest, PaymentAddressesRequest, PaymentAddressesWithExtendedRequest
-        }, UtxoInfo,
+            AddressTransactionsRequest, CredentialTransactionsRequest, CredentialUtxosRequest,
+            PaymentAddressesRequest, PaymentAddressesWithExtendedRequest,
+        },
+        UtxoInfo,
     },
     Client,
 };
@@ -12,16 +14,16 @@ use urlencoding::encode;
 
 impl Client {
     /// Get address info - balance, associated stake address (if any) and UTxO set for given addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `addresses` - List of addresses to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -34,7 +36,8 @@ impl Client {
     /// }
     /// ```
     pub async fn get_address_info(&self, addresses: &[String]) -> Result<Vec<AddressInfo>> {
-        let encoded_addresses: Vec<String> = addresses.iter()
+        let encoded_addresses: Vec<String> = addresses
+            .iter()
             .map(|addr| encode(addr).into_owned())
             .collect();
         let request = PaymentAddressesRequest::new(encoded_addresses);
@@ -42,17 +45,17 @@ impl Client {
     }
 
     /// Get UTxO set for given addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `addresses` - List of addresses to query
     /// * `extended` - Optional flag to include extended information
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -64,8 +67,13 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_address_utxos(&self, addresses: &[String], extended: Option<bool>) -> Result<Vec<UtxoInfo>> {
-        let encoded_addresses: Vec<String> = addresses.iter()
+    pub async fn get_address_utxos(
+        &self,
+        addresses: &[String],
+        extended: Option<bool>,
+    ) -> Result<Vec<UtxoInfo>> {
+        let encoded_addresses: Vec<String> = addresses
+            .iter()
             .map(|addr| encode(addr).into_owned())
             .collect();
         let request = PaymentAddressesWithExtendedRequest::new(encoded_addresses, extended);
@@ -73,17 +81,17 @@ impl Client {
     }
 
     /// Get UTxO details for requested payment credentials
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `payment_credentials` - List of payment credentials to query
     /// * `extended` - Optional flag to include extended information
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -100,7 +108,8 @@ impl Client {
         payment_credentials: &[String],
         extended: Option<bool>,
     ) -> Result<Vec<UtxoInfo>> {
-        let encoded_credentials: Vec<String> = payment_credentials.iter()
+        let encoded_credentials: Vec<String> = payment_credentials
+            .iter()
             .map(|cred| encode(cred).into_owned())
             .collect();
         let request = CredentialUtxosRequest::new(encoded_credentials, extended);
@@ -108,17 +117,17 @@ impl Client {
     }
 
     /// Get the transaction hash list of input address array, optionally filtering after specified block height
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `addresses` - List of addresses to query
     /// * `after_block_height` - Optional block height to filter from
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -135,7 +144,8 @@ impl Client {
         addresses: &[String],
         after_block_height: Option<u64>,
     ) -> Result<Vec<AddressTransaction>> {
-        let encoded_addresses: Vec<String> = addresses.iter()
+        let encoded_addresses: Vec<String> = addresses
+            .iter()
             .map(|addr| encode(addr).into_owned())
             .collect();
         let request = AddressTransactionsRequest::new(encoded_addresses, after_block_height);
@@ -143,17 +153,17 @@ impl Client {
     }
 
     /// Get the transaction hash list of input payment credential array, optionally filtering after specified block height
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `payment_credentials` - List of payment credentials to query
     /// * `after_block_height` - Optional block height to filter from
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -170,7 +180,8 @@ impl Client {
         payment_credentials: &[String],
         after_block_height: Option<u64>,
     ) -> Result<Vec<AddressTransaction>> {
-        let encoded_credentials: Vec<String> = payment_credentials.iter()
+        let encoded_credentials: Vec<String> = payment_credentials
+            .iter()
             .map(|cred| encode(cred).into_owned())
             .collect();
         let request = CredentialTransactionsRequest::new(encoded_credentials, after_block_height);
@@ -178,16 +189,16 @@ impl Client {
     }
 
     /// Get the list of all the assets (policy, name and quantity) for given addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `addresses` - List of addresses to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -200,7 +211,8 @@ impl Client {
     /// }
     /// ```
     pub async fn get_address_assets(&self, addresses: &[String]) -> Result<Vec<AddressAsset>> {
-        let encoded_addresses: Vec<String> = addresses.iter()
+        let encoded_addresses: Vec<String> = addresses
+            .iter()
             .map(|addr| encode(addr).into_owned())
             .collect();
         let request = PaymentAddressesRequest::new(encoded_addresses);
@@ -211,9 +223,9 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path};
     use serde_json::json;
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_address_info() {
@@ -238,7 +250,10 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let response = client.get_address_info(&[address.to_string()]).await.unwrap();
+        let response = client
+            .get_address_info(&[address.to_string()])
+            .await
+            .unwrap();
         assert_eq!(response.len(), 1);
         assert_eq!(response[0].address, address);
     }

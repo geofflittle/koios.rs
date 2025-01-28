@@ -2,12 +2,15 @@ use crate::{
     error::Result,
     models::{
         account::{
-            AccountAddresses, AccountAssets, AccountHistory, AccountInfo, AccountList, AccountRewards, AccountUpdates
+            AccountAddresses, AccountAssets, AccountHistory, AccountInfo, AccountList,
+            AccountRewards, AccountUpdates,
         },
         address::AddressTransaction,
         requests::{
-            StakeAddressesRequest, StakeAddressesWithEpochRequest, StakeAddressesWithExtendedRequest, StakeAddressesWithFirstOnlyAndEmptyRequest
-        }, UtxoInfo,
+            StakeAddressesRequest, StakeAddressesWithEpochRequest,
+            StakeAddressesWithExtendedRequest, StakeAddressesWithFirstOnlyAndEmptyRequest,
+        },
+        UtxoInfo,
     },
     types::{AfterBlockHeight, StakeAddress},
     Client,
@@ -15,12 +18,12 @@ use crate::{
 
 impl Client {
     /// Get a list of all stake addresses that have at least 1 transaction
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -34,16 +37,16 @@ impl Client {
     }
 
     /// Get the account information for given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -61,16 +64,16 @@ impl Client {
     }
 
     /// Get the cached account information for given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -82,23 +85,26 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_account_info_cached(&self, stake_addresses: &[String]) -> Result<Vec<AccountInfo>> {
+    pub async fn get_account_info_cached(
+        &self,
+        stake_addresses: &[String],
+    ) -> Result<Vec<AccountInfo>> {
         let request: StakeAddressesRequest = StakeAddressesRequest::new(stake_addresses.to_vec());
         self.post("/account_info_cached", &request).await
     }
 
     /// Get a list of all UTxOs for given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
     /// * `extended` - Optional flag to include extended information
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -120,18 +126,18 @@ impl Client {
     }
 
     /// Get a list of all transactions for a given stake address
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_address` - Stake address to query
     /// * `after_block_height` - Optional block height to filter from
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{StakeAddress, AfterBlockHeight};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -151,31 +157,31 @@ impl Client {
     ) -> Result<Vec<AddressTransaction>> {
         // Encode stake address
         let encoded_stake_addr = urlencoding::encode(stake_address.value()).to_string();
-        
+
         // Start building endpoint with encoded stake address
         let mut endpoint = format!("/account_txs?_stake_address={}", encoded_stake_addr);
-    
+
         // Add encoded block height if present
         if let Some(height) = after_block_height {
             let encoded_height = urlencoding::encode(&height.value().to_string()).to_string();
             endpoint.push_str(&format!("&_after_block_height={}", encoded_height));
         }
-    
+
         self.get(&endpoint).await
     }
-    
+
     /// Get the full rewards history for given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
     /// * `epoch_no` - Optional epoch number to query from
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -194,23 +200,23 @@ impl Client {
         epoch_no: Option<String>,
     ) -> Result<Vec<AccountRewards>> {
         let request = StakeAddressesWithEpochRequest::new(
-            stake_addresses.to_vec(), 
-            epoch_no.map(|e| e.parse().unwrap())
+            stake_addresses.to_vec(),
+            epoch_no.map(|e| e.parse().unwrap()),
         );
         self.post("/account_rewards", &request).await
     }
 
     /// Get the account updates for given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -222,24 +228,27 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_account_updates(&self, stake_addresses: &[String]) -> Result<Vec<AccountUpdates>> {
+    pub async fn get_account_updates(
+        &self,
+        stake_addresses: &[String],
+    ) -> Result<Vec<AccountUpdates>> {
         let request = StakeAddressesRequest::new(stake_addresses.to_vec());
         self.post("/account_updates", &request).await
     }
 
     /// Get all addresses associated with given staking accounts
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
     /// * `first_only` - Optional flag to return only the first address
     /// * `empty` - Optional flag to include empty addresses
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -270,16 +279,16 @@ impl Client {
     }
 
     /// Get the native asset balance for given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -291,23 +300,26 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_account_assets(&self, stake_addresses: &[String]) -> Result<Vec<AccountAssets>> {
+    pub async fn get_account_assets(
+        &self,
+        stake_addresses: &[String],
+    ) -> Result<Vec<AccountAssets>> {
         let request = StakeAddressesRequest::new(stake_addresses.to_vec());
         self.post("/account_assets", &request).await
     }
 
     /// Get the staking history of given stake addresses
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `stake_addresses` - List of stake addresses to query
     /// * `epoch_no` - Optional epoch number to query from
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -327,9 +339,8 @@ impl Client {
     ) -> Result<Vec<AccountHistory>> {
         let request = StakeAddressesWithEpochRequest::new(
             stake_addresses.to_vec(),
-            epoch_no.map(|e| e.parse().unwrap())
+            epoch_no.map(|e| e.parse().unwrap()),
         );
         self.post("/account_history", &request).await
     }
-
 }

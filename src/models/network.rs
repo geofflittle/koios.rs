@@ -72,7 +72,6 @@ pub struct ProtocolVersion {
     pub minor: u64,
 }
 
-
 // Implement conversion traits and custom methods
 impl Tip {
     pub fn new(
@@ -152,7 +151,7 @@ pub struct ParamUpdate {
 pub struct OgmiosTip {
     pub jsonrpc: String,
     pub method: String,
-    #[serde(default)]  // Handle missing result field
+    #[serde(default)] // Handle missing result field
     pub result: OgmiosTipResult,
 }
 
@@ -171,7 +170,6 @@ impl OgmiosTip {
         }
     }
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProposalVotingSummary {

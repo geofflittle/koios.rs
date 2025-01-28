@@ -1,12 +1,13 @@
 // tests/asset_tests.rs
 
 use koios_sdk::{
-    types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft}, Client
+    types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft},
+    Client,
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
-    matchers::{method, path, header, body_json, query_param},
+    matchers::{body_json, header, method, path, query_param},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -39,9 +40,15 @@ async fn test_get_asset_list() {
 
     let response = client.get_asset_list().await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[0].policy_id,
+        "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[0].asset_name, "token1");
-    assert_eq!(response[0].fingerprint, "asset1sl88uq7vjx4vf7qq98v5vjml8ufztrs9tq9l4m");
+    assert_eq!(
+        response[0].fingerprint,
+        "asset1sl88uq7vjx4vf7qq98v5vjml8ufztrs9tq9l4m"
+    );
 }
 
 #[tokio::test]
@@ -94,7 +101,10 @@ async fn test_get_asset_token_registry() {
 
     let response = client.get_asset_token_registry().await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[0].policy_id,
+        "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[0].ticker.as_ref().unwrap(), "TKN1");
     assert_eq!(response[0].decimals.unwrap(), 6);
 }
@@ -105,7 +115,7 @@ async fn test_get_asset_info() {
 
     let asset_list = vec![vec![
         "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209".to_string(),
-        "token1".to_string()
+        "token1".to_string(),
     ]];
 
     let mock_response = json!([{
@@ -142,11 +152,14 @@ async fn test_get_asset_info() {
 
     let response = client.get_asset_info(&asset_list).await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[0].policy_id,
+        "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[0].total_supply, "1000000");
     assert_eq!(response[0].mint_cnt, 1);
     assert_eq!(response[0].burn_cnt, 0);
-    
+
     let registry = response[0].token_registry_metadata.as_ref().unwrap();
     assert_eq!(registry.decimals, 6);
     assert_eq!(registry.ticker.as_ref().unwrap(), "TKN1");
@@ -158,7 +171,7 @@ async fn test_get_asset_utxos() {
 
     let asset_list = vec![vec![
         "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209".to_string(),
-        "token1".to_string()
+        "token1".to_string(),
     ]];
 
     let mock_response = json!([{
@@ -195,12 +208,18 @@ async fn test_get_asset_utxos() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_asset_utxos(&asset_list, Some(true)).await.unwrap();
+    let response = client
+        .get_asset_utxos(&asset_list, Some(true))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert!(!response[0].is_spent);
     assert_eq!(response[0].asset_list.as_ref().unwrap().len(), 1);
-    
+
     let asset = &response[0].asset_list.as_ref().unwrap()[0];
     assert_eq!(asset.quantity, "1000000");
     assert_eq!(asset.decimals, Some(6));
@@ -233,16 +252,18 @@ async fn test_get_asset_history() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_asset_history(&policy_id, &asset_name).await.unwrap();
+    let response = client
+        .get_asset_history(&policy_id, &asset_name)
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].policy_id, policy_id.value());
     assert_eq!(response[0].asset_name, asset_name.value());
-    
+
     let minting_tx = &response[0].minting_txs.as_ref().unwrap()[0];
     assert_eq!(minting_tx.quantity, "1000000");
     assert_eq!(minting_tx.block_time, 1630106091);
 }
-
 
 #[tokio::test]
 async fn test_get_asset_nft_address() {
@@ -264,10 +285,16 @@ async fn test_get_asset_nft_address() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_asset_nft_address(&policy_id, &asset_name).await.unwrap();
+    let response = client
+        .get_asset_nft_address(&policy_id, &asset_name)
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].payment_address, "addr1qxqs59lphg8g6qndelq8xwqn60ag3aeyfcp33c2kdp46a09re5df3pzwwmyq946axfcejy5n4x0y99wqpgtp2gd0k09qsgy6pz");
-    assert_eq!(response[0].stake_address.as_ref().unwrap(), "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc");
+    assert_eq!(
+        response[0].stake_address.as_ref().unwrap(),
+        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc"
+    );
 }
 
 #[tokio::test]
@@ -294,7 +321,10 @@ async fn test_get_policy_asset_addresses() {
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].asset_name, "token1");
     assert_eq!(response[0].quantity, "1000000");
-    assert_eq!(response[0].stake_address.as_ref().unwrap(), "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc");
+    assert_eq!(
+        response[0].stake_address.as_ref().unwrap(),
+        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc"
+    );
 }
 
 #[tokio::test]
@@ -336,7 +366,7 @@ async fn test_get_policy_asset_info() {
     assert_eq!(response[0].total_supply, "1000000");
     assert_eq!(response[0].mint_cnt, 1);
     assert_eq!(response[0].burn_cnt, 0);
-    
+
     let registry = response[0].token_registry_metadata.as_ref().unwrap();
     assert_eq!(registry.decimals, 6);
     assert_eq!(registry.ticker.as_ref().unwrap(), "TKN1");
@@ -403,7 +433,10 @@ async fn test_get_asset_summary() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_asset_summary(&policy_id, &asset_name).await.unwrap();
+    let response = client
+        .get_asset_summary(&policy_id, &asset_name)
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].policy_id, policy_id.value());
     assert_eq!(response[0].asset_name, asset_name.value());
@@ -438,15 +471,21 @@ async fn test_get_asset_transactions() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_asset_transactions(
-        &policy_id,
-        &asset_name,
-        Some(AfterBlockHeight(7017000)),
-        Some(true.into())
-    ).await.unwrap();
-    
+    let response = client
+        .get_asset_transactions(
+            &policy_id,
+            &asset_name,
+            Some(AfterBlockHeight(7017000)),
+            Some(true.into()),
+        )
+        .await
+        .unwrap();
+
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].epoch_no, 321);
     assert_eq!(response[0].block_height, 7017300);
     assert_eq!(response[0].block_time, 1630106091);
@@ -506,8 +545,11 @@ async fn test_asset_info_and_history_integration() {
 
     let policy_id = AssetPolicy::new("1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
     let asset_name = AssetName::new("token1");
-    let asset_list = vec![vec![policy_id.value().to_string(), asset_name.value().to_string()]];
-// In test_asset_info_and_history_integration...
+    let asset_list = vec![vec![
+        policy_id.value().to_string(),
+        asset_name.value().to_string(),
+    ]];
+    // In test_asset_info_and_history_integration...
 
     // Mock asset info response
     let info_response = json!([{
@@ -580,14 +622,20 @@ async fn test_asset_info_and_history_integration() {
     assert_eq!(info[0].policy_id, history[0].policy_id);
     assert_eq!(info[0].asset_name.as_ref().unwrap(), &history[0].asset_name);
     assert_eq!(info[0].fingerprint, history[0].fingerprint);
-    assert_eq!(info[0].minting_tx_hash, history[0].minting_txs.as_ref().unwrap()[0].tx_hash);
-    assert_eq!(info[0].creation_time, history[0].minting_txs.as_ref().unwrap()[0].block_time);
+    assert_eq!(
+        info[0].minting_tx_hash,
+        history[0].minting_txs.as_ref().unwrap()[0].tx_hash
+    );
+    assert_eq!(
+        info[0].creation_time,
+        history[0].minting_txs.as_ref().unwrap()[0].block_time
+    );
 
     // Verify specific fields from each response
     assert_eq!(info[0].total_supply, "1000000");
     assert_eq!(info[0].mint_cnt, 1);
     assert_eq!(info[0].burn_cnt, 0);
-    
+
     let registry = info[0].token_registry_metadata.as_ref().unwrap();
     assert_eq!(registry.decimals, 6);
     assert_eq!(registry.ticker.as_ref().unwrap(), "TKN1");
@@ -604,12 +652,12 @@ async fn test_batch_asset_info() {
     let asset_list = vec![
         vec![
             "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209".to_string(),
-            "token1".to_string()
+            "token1".to_string(),
         ],
         vec![
             "2f349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209".to_string(),
-            "token2".to_string()
-        ]
+            "token2".to_string(),
+        ],
     ];
 
     let mock_response = json!([
@@ -671,12 +719,18 @@ async fn test_batch_asset_info() {
     assert_eq!(response.len(), 2);
 
     // Verify first asset
-    assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[0].policy_id,
+        "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[0].asset_name.as_ref().unwrap(), "token1");
     assert_eq!(response[0].total_supply, "1000000");
 
     // Verify second asset
-    assert_eq!(response[1].policy_id, "2f349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[1].policy_id,
+        "2f349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[1].asset_name.as_ref().unwrap(), "token2");
     assert_eq!(response[1].total_supply, "2000000");
 }

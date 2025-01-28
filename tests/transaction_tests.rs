@@ -1,13 +1,10 @@
 // tests/transaction_tests.rs
 
-use koios_sdk::{
-    Client,
-    models::requests::TransactionInfoRequest,
-};
+use koios_sdk::{models::requests::TransactionInfoRequest, Client};
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
-    matchers::{method, path, header, body_json},
+    matchers::{body_json, header, method, path},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -25,9 +22,8 @@ async fn setup_test_client() -> (MockServer, Client) {
 async fn test_get_utxo_info() {
     let (mock_server, client) = setup_test_client().await;
 
-    let utxo_refs = vec![
-        "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef#1".to_string()
-    ];
+    let utxo_refs =
+        vec!["1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef#1".to_string()];
 
     let mock_response = json!([{
         "tx_hash": "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
@@ -59,7 +55,10 @@ async fn test_get_utxo_info() {
 
     let response = client.get_utxo_info(&utxo_refs, Some(true)).await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+    assert_eq!(
+        response[0].tx_hash,
+        "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+    );
     assert_eq!(response[0].tx_index, 1);
     assert_eq!(response[0].value, "42000000");
     assert!(!response[0].is_spent);
@@ -171,7 +170,10 @@ async fn test_get_transaction_metadata() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_transaction_metadata(&[tx_hash.to_string()]).await.unwrap();
+    let response = client
+        .get_transaction_metadata(&[tx_hash.to_string()])
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].tx_hash, tx_hash);
     assert!(response[0].metadata.is_some());
@@ -235,7 +237,10 @@ async fn test_get_transaction_status() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_transaction_status(&[tx_hash.to_string()]).await.unwrap();
+    let response = client
+        .get_transaction_status(&[tx_hash.to_string()])
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].tx_hash, tx_hash);
     assert_eq!(response[0].num_confirmations.unwrap(), 100);
@@ -267,7 +272,10 @@ async fn test_get_transaction_cbor() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_transaction_cbor(&[tx_hash.to_string()]).await.unwrap();
+    let response = client
+        .get_transaction_cbor(&[tx_hash.to_string()])
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].tx_hash, tx_hash);
     assert_eq!(response[0].block_height, 7017300);
@@ -394,7 +402,10 @@ async fn test_transaction_submission_and_status() {
     assert_eq!(submit_result, tx_hash);
 
     // Check transaction status
-    let status = client.get_transaction_status(&[tx_hash.to_string()]).await.unwrap();
+    let status = client
+        .get_transaction_status(&[tx_hash.to_string()])
+        .await
+        .unwrap();
     assert_eq!(status.len(), 1);
     assert_eq!(status[0].tx_hash, tx_hash);
     assert_eq!(status[0].num_confirmations.unwrap(), 1);
@@ -462,7 +473,7 @@ async fn test_transaction_info_and_metadata_integration() {
 
     // Create longer-lived values before joining
     let tx_hashes = vec![tx_hash.to_string()];
-    
+
     // Execute both requests concurrently
     let (info, metadata) = tokio::join!(
         client.get_transaction_info(&options),
@@ -493,7 +504,7 @@ async fn test_batch_transaction_info() {
 
     let tx_hashes = vec![
         "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541".to_string(),
-        "7ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6542".to_string()
+        "7ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6542".to_string(),
     ];
 
     let mock_response = json!([
@@ -610,7 +621,7 @@ async fn test_transaction_with_certificates() {
 
     let response = client.get_transaction_info(&options).await.unwrap();
     assert_eq!(response.len(), 1);
-    
+
     let certificates = response[0].certificates.as_ref().unwrap();
     assert_eq!(certificates.len(), 1);
     assert_eq!(certificates[0].cert_type, "stake_registration");
@@ -663,9 +674,12 @@ async fn test_transaction_with_withdrawals() {
 
     let response = client.get_transaction_info(&options).await.unwrap();
     assert_eq!(response.len(), 1);
-    
+
     let withdrawals = response[0].withdrawals.as_ref().unwrap();
     assert_eq!(withdrawals.len(), 1);
     assert_eq!(withdrawals[0].amount, "1000000");
-    assert_eq!(withdrawals[0].stake_addr, "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc");
+    assert_eq!(
+        withdrawals[0].stake_addr,
+        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc"
+    );
 }

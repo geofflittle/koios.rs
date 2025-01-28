@@ -1,10 +1,7 @@
 // tests/governance_tests.rs
 
 use koios_sdk::{
-    models::governance::{
-        CommitteeMemberStatus, ProposalType,
-        Vote, VoterRole,
-    },
+    models::governance::{CommitteeMemberStatus, ProposalType, Vote, VoterRole},
     types::{CcHotId, DrepId, EpochNo, ProposalId, VoterId},
     Client,
 };
@@ -203,7 +200,10 @@ async fn test_get_drep_updates() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_drep_updates(Some(drep_id.clone())).await.unwrap();
+    let response = client
+        .get_drep_updates(Some(drep_id.clone()))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].drep_id, drep_id.value());
     assert_eq!(response[0].cert_index, 0);
@@ -697,7 +697,8 @@ async fn test_drep_info_and_votes_integration() {
 async fn test_comprehensive_proposal_workflow() {
     let (mock_server, client) = setup_test_client().await;
 
-    let proposal_id = ProposalId::new("gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+    let proposal_id =
+        ProposalId::new("gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
 
     // Mock proposal list response
     let list_response = json!([{

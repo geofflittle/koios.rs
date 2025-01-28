@@ -1,16 +1,13 @@
 // tests/account_tests.rs
 
 use koios_sdk::{
+    models::account::{AccountActionType, AccountStatus, RewardType},
     Client,
-    models::account::{
-            AccountActionType,
-            AccountStatus, RewardType
-        },
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
-    matchers::{method, path, header, body_json},
+    matchers::{body_json, header, method, path},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -52,9 +49,8 @@ async fn test_get_account_list() {
 async fn test_get_account_info() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -91,9 +87,8 @@ async fn test_get_account_info() {
 async fn test_get_account_info_cached() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -119,21 +114,22 @@ async fn test_get_account_info_cached() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_account_info_cached(&stake_addresses).await.unwrap();
+    let response = client
+        .get_account_info_cached(&stake_addresses)
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].stake_address, stake_addresses[0]);
     assert_eq!(response[0].total_balance, "12345678");
     assert_eq!(response[0].status, AccountStatus::Registered);
 }
 
-
 #[tokio::test]
 async fn test_get_account_utxos() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "tx_hash": "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e",
@@ -163,9 +159,15 @@ async fn test_get_account_utxos() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_account_utxos(&stake_addresses, Some(true)).await.unwrap();
+    let response = client
+        .get_account_utxos(&stake_addresses, Some(true))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].value, "10000000");
     assert!(!response[0].is_spent);
 }
@@ -185,17 +187,26 @@ async fn test_get_account_transactions() {
 
     Mock::given(method("GET"))
         .and(path("/account_txs"))
-        .and(wiremock::matchers::query_param("_stake_address", stake_address))
+        .and(wiremock::matchers::query_param(
+            "_stake_address",
+            stake_address,
+        ))
         .respond_with(ResponseTemplate::new(200).set_body_json(&mock_response))
         .mount(&mock_server)
         .await;
 
     let response = client
-        .get_account_transactions(koios_sdk::types::StakeAddress(stake_address.to_string()), None)
+        .get_account_transactions(
+            koios_sdk::types::StakeAddress(stake_address.to_string()),
+            None,
+        )
         .await
         .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].epoch_no, 321);
 }
 
@@ -203,9 +214,8 @@ async fn test_get_account_transactions() {
 async fn test_get_account_rewards() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -229,7 +239,10 @@ async fn test_get_account_rewards() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_account_rewards(&stake_addresses, Some("321".to_string())).await.unwrap();
+    let response = client
+        .get_account_rewards(&stake_addresses, Some("321".to_string()))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].stake_address, stake_addresses[0]);
     assert_eq!(response[0].rewards.len(), 1);
@@ -237,14 +250,12 @@ async fn test_get_account_rewards() {
     assert_eq!(response[0].rewards[0].reward_type, RewardType::Member);
 }
 
-
 #[tokio::test]
 async fn test_get_account_updates() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -272,17 +283,18 @@ async fn test_get_account_updates() {
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].stake_address, stake_addresses[0]);
     assert_eq!(response[0].updates.len(), 1);
-    assert_eq!(response[0].updates[0].action_type, AccountActionType::Registration);
+    assert_eq!(
+        response[0].updates[0].action_type,
+        AccountActionType::Registration
+    );
 }
-
 
 #[tokio::test]
 async fn test_get_account_addresses() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -303,7 +315,10 @@ async fn test_get_account_addresses() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_account_addresses(&stake_addresses, Some(true), Some(false)).await.unwrap();
+    let response = client
+        .get_account_addresses(&stake_addresses, Some(true), Some(false))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].stake_address, stake_addresses[0]);
     assert_eq!(response[0].addresses.len(), 1);
@@ -313,9 +328,8 @@ async fn test_get_account_addresses() {
 async fn test_get_account_assets() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -339,7 +353,10 @@ async fn test_get_account_assets() {
     let response = client.get_account_assets(&stake_addresses).await.unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].stake_address, stake_addresses[0]);
-    assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[0].policy_id,
+        "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[0].quantity, "1000000");
 }
 
@@ -347,9 +364,8 @@ async fn test_get_account_assets() {
 async fn test_get_account_history() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     let mock_response = json!([{
         "stake_address": "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc",
@@ -371,7 +387,10 @@ async fn test_get_account_history() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_account_history(&stake_addresses, Some("321".to_string())).await.unwrap();
+    let response = client
+        .get_account_history(&stake_addresses, Some("321".to_string()))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].stake_address, stake_addresses[0]);
     assert_eq!(response[0].history.len(), 1);
@@ -384,9 +403,8 @@ async fn test_get_account_history() {
 async fn test_account_info_error_handling() {
     let (mock_server, client) = setup_test_client().await;
 
-    let stake_addresses = vec![
-        "stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()
-    ];
+    let stake_addresses =
+        vec!["stake1u9ylzsgxaa6xctf4juup682ar3juj85n8tx3hthnljg47zctvm3rc".to_string()];
 
     Mock::given(method("POST"))
         .and(path("/account_info"))

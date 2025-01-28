@@ -1,9 +1,6 @@
 // tests/network_tests.rs
 
-use koios_sdk::{
-    Client,
-    types::EpochNo,
-};
+use koios_sdk::{types::EpochNo, Client};
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
@@ -42,7 +39,10 @@ async fn test_get_tip() {
 
     let response = client.get_tip().await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].epoch_no, 321);
     assert_eq!(response[0].abs_slot, 53384091);
     assert_eq!(response[0].epoch_slot, 85691);
@@ -146,7 +146,10 @@ async fn test_get_param_updates() {
 
     let response = client.get_param_updates().await.unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541");
+    assert_eq!(
+        response[0].tx_hash,
+        "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
+    );
     assert_eq!(response[0].block_height, 7017300);
     assert_eq!(response[0].epoch_no, 321);
 }
@@ -194,7 +197,7 @@ async fn test_get_cli_protocol_params() {
     assert_eq!(response[0].min_pool_cost, 340000000);
     assert_eq!(response[0].monetary_expansion, 0.003);
     assert_eq!(response[0].pool_pledge_influence, 0.3);
-    
+
     let protocol_version = &response[0].protocol_version;
     assert_eq!(protocol_version.major, 7);
     assert_eq!(protocol_version.minor, 0);
@@ -456,10 +459,7 @@ async fn test_network_parameters_integration() {
         .await;
 
     // Execute both requests concurrently
-    let (genesis, params) = tokio::join!(
-        client.get_genesis(),
-        client.get_cli_protocol_params()
-    );
+    let (genesis, params) = tokio::join!(client.get_genesis(), client.get_cli_protocol_params());
 
     let genesis = genesis.unwrap();
     let params = params.unwrap();
@@ -472,7 +472,7 @@ async fn test_network_parameters_integration() {
     assert_eq!(params[0].max_block_body_size, 65536);
     assert_eq!(params[0].max_tx_size, 16384);
     assert_eq!(params[0].min_pool_cost, 340000000);
-    assert_eq!(params[0].pool_retire_max_epoch, 18);  // Verify new field
+    assert_eq!(params[0].pool_retire_max_epoch, 18); // Verify new field
 
     let version = &params[0].protocol_version;
     assert_eq!(version.major, 7);

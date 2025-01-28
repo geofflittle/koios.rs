@@ -12,9 +12,7 @@ pub fn current_timestamp() -> u64 {
 
 /// Convert bytes to hex string
 pub fn bytes_to_hex(bytes: &[u8]) -> String {
-    bytes.iter()
-        .map(|b| format!("{:02x}", b))
-        .collect()
+    bytes.iter().map(|b| format!("{:02x}", b)).collect()
 }
 
 /// Convert hex string to bytes
@@ -41,14 +39,13 @@ pub fn hex_to_bytes(hex: &str) -> Result<Vec<u8>, HexError> {
     let mut chars = hex.chars();
 
     while let (Some(h), Some(l)) = (chars.next(), chars.next()) {
-        let byte = u8::from_str_radix(&format!("{}{}", h, l), 16)
-            .map_err(|e| HexError(e.to_string()))?;
+        let byte =
+            u8::from_str_radix(&format!("{}{}", h, l), 16).map_err(|e| HexError(e.to_string()))?;
         bytes.push(byte);
     }
 
     Ok(bytes)
 }
-
 
 /// Validate bech32 address
 pub fn validate_bech32(address: &str) -> bool {
