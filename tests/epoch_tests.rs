@@ -2,7 +2,6 @@
 
 use koios_sdk::{
     Client,
-    models::epoch::{EpochInfo, EpochParams, EpochBlockProtocol},
     types::{EpochNo, IncludeNextEpoch},
 };
 use pretty_assertions::assert_eq;

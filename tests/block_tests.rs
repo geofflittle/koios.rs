@@ -2,8 +2,7 @@
 
 use koios_sdk::{
     models::{
-        block::{Block, BlockInfo, BlockTransaction, BlockTransactionCbor},
-        transaction::TransactionInfo, BlockTxInfoRequest,
+        block::BlockTransaction, BlockTxInfoRequest,
     },
     Client,
 };

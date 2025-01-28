@@ -1,12 +1,6 @@
 // tests/ogmios_tests.rs
 
-use koios_sdk::{
-    Client,
-    models::{
-        network::OgmiosTip,
-        requests::OgmiosRequest
-    },
-};
+use koios_sdk::Client;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{

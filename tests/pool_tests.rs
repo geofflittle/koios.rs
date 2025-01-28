@@ -3,9 +3,7 @@
 use koios_sdk::{
     Client,
     models::pool::{
-        PoolInfo, PoolList, PoolMetadata, PoolSnapshot, PoolHistoryInfo,
-        PoolDelegator, PoolDelegatorsHistory, PoolVotes, UpdateType,
-        PoolUpdate, PoolRegistration, PoolRelay, PoolMetadataInfo,
+        UpdateType,
         SnapshotType, PoolStatus
     },
     types::{EpochNo, PoolBech32},

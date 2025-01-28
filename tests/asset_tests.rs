@@ -1,11 +1,7 @@
 // tests/asset_tests.rs
 
 use koios_sdk::{
-    models::{
-        address::AddressTransaction, asset::{
-            AssetHistory, AssetInfo, AssetList, AssetSummary, AssetTokenRegistry, MintingTransaction, PolicyAssetAddresses, PolicyAssetInfo, PolicyAssetList, PolicyAssetMint, TokenRegistryMetadata
-        }
-    }, types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft}, Client
+    types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft}, Client
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;

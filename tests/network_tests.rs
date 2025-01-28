@@ -2,10 +2,6 @@
 
 use koios_sdk::{
     Client,
-    models::network::{
-        Tip, Genesis, Totals, ParamUpdate, CliProtocolParams,
-        ReserveWithdrawal, OgmiosTip, ProtocolVersion
-    },
     types::EpochNo,
 };
 use pretty_assertions::assert_eq;

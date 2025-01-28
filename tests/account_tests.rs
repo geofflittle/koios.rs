@@ -2,13 +2,10 @@
 
 use koios_sdk::{
     Client,
-    models::{
-        account::{
-            AccountActionType, AccountInfo, AccountList, AccountRewards,
-            AccountStatus, AccountUpdates, AccountAddresses, AccountAssets,
-            AccountHistory, RewardInfo, RewardType
+    models::account::{
+            AccountActionType,
+            AccountStatus, RewardType
         },
-    },
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;

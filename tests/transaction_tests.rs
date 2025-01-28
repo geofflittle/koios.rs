@@ -2,16 +2,7 @@
 
 use koios_sdk::{
     Client,
-    models::{
-        transaction::{
-            TransactionInfo, TransactionCbor, TransactionStatus, TxMetaLabels,
-            TransactionMetadata, Certificate, NativeScript, PlutusContract,
-            ProposalProcedure, VotingProcedure, Withdrawal
-        },
-        requests::{
-            TransactionIdsRequest, TransactionInfoRequest, UtxoRefsWithExtendedRequest
-        },
-    },
+    models::requests::TransactionInfoRequest,
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;

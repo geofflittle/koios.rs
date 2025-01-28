@@ -2,12 +2,9 @@
 
 use koios_sdk::{
     Client,
-    models::{
-        script::{
-            ScriptInfo, ScriptList, ScriptRedeemer, RedeemerData, 
-            RedeemerPurpose, ScriptType, DatumInfo, RedeemerUnitValue
+    models::script::{
+            RedeemerPurpose, ScriptType
         },
-    },
     types::{ScriptHash, Extended},
 };
 use pretty_assertions::assert_eq;

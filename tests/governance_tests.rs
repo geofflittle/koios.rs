@@ -2,9 +2,8 @@
 
 use koios_sdk::{
     models::governance::{
-        CommitteeInfo, CommitteeMemberStatus, CommitteeVotes, DrepEpochSummary, DrepHistory,
-        DrepInfo, DrepMetadata, DrepUpdate, DrepVote, ProposalList, ProposalType, ProposalVote,
-        Vote, VoterProposalList, VoterRole,
+        CommitteeMemberStatus, ProposalType,
+        Vote, VoterRole,
     },
     types::{CcHotId, DrepId, EpochNo, ProposalId, VoterId},
     Client,
