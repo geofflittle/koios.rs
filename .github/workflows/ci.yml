@@ -1,8 +1,9 @@
 name: CI
-
 on:
   push:
     branches: [ master ]
+    tags:
+      - 'v*'  # Add this to trigger on version tags
   pull_request:
     branches: [ master ]
 
@@ -15,12 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      
       - name: Cache dependencies
         uses: actions/cache@v3
         with:
@@ -29,13 +28,10 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          
       - name: Check formatting
         run: cargo fmt --all -- --check
-            
       - name: Run tests
         run: cargo test --all-features
-        
       - name: Generate docs
         run: cargo doc --no-deps
 
@@ -44,13 +40,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-        
       - name: Build
         run: cargo build --release
-        
+
   publish:
     name: Publish to crates.io
     needs: [test, build]
@@ -58,10 +52,8 @@ jobs:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     steps:
       - uses: actions/checkout@v4
-      
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-        
       - name: Publish
         run: cargo publish --token ${CRATES_TOKEN}
         env:
