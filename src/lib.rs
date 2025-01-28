@@ -32,6 +32,8 @@
     unused_qualifications,
     rust_2018_idioms
 )]
+// do not warn dead code
+#![allow(dead_code)]
 
 pub mod api;
 pub mod client;

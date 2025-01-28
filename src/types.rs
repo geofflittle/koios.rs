@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Block height for specifying time delta
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct AfterBlockHeight(pub u64);
 
 /// Epoch Number to fetch details for

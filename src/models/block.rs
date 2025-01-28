@@ -1,4 +1,7 @@
 use serde::{Deserialize, Serialize};
+use super::{
+    transaction::{Certificate, NativeScript, PlutusContract, ProposalProcedure, VotingProcedure}, AssetItem, PaymentAddress, TransactionOutput, Withdrawal
+};
 
 // Fix missing fields in Block struct
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -68,31 +71,6 @@ pub struct BlockTransactionCbor {
     pub cbor: String,
 }
 
-// Request/Response types for the API
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BlockHashesRequest {
-    pub block_hashes: Vec<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BlockTxInfoRequest {
-    pub block_hashes: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub inputs: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub assets: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub withdrawals: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub certs: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scripts: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub bytecode: Option<bool>,
-}
-
 impl Block {
     pub fn new(
         hash: String,
@@ -127,4 +105,61 @@ impl Block {
             parent_hash,
         }
     }
+}
+
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BlockTxInfo {
+    pub tx_hash: String,
+    pub block_hash: String,
+    pub block_height: u64,
+    pub epoch_no: u64,
+    pub epoch_slot: u64,
+    pub absolute_slot: u64,
+    pub tx_timestamp: u64,
+    pub tx_block_index: u64,
+    pub tx_size: u64,
+    pub total_output: String,
+    pub fee: String,
+    pub treasury_donation: String,
+    pub deposit: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub invalid_before: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub invalid_after: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collateral_inputs: Option<Vec<TransactionOutput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collateral_output: Option<Vec<TransactionOutput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reference_inputs: Option<Vec<TransactionOutput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inputs: Option<Vec<TransactionOutput>>,
+    pub outputs: Vec<TransactionOutput>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub withdrawals: Option<Vec<Withdrawal>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assets_minted: Option<Vec<AssetItem>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub certificates: Option<Vec<Certificate>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub native_scripts: Option<Vec<NativeScript>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plutus_contracts: Option<Vec<PlutusContract>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voting_procedures: Option<Vec<VotingProcedure>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proposal_procedures: Option<Vec<ProposalProcedure>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TxOutput {
+    pub payment_addr: PaymentAddress,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stake_addr: Option<String>,
+    pub tx_hash: String,
+    pub tx_index: u64,
+    pub value: String,
 }

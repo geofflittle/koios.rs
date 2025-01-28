@@ -3,7 +3,7 @@
 use koios_sdk::{
     models::{
         block::{Block, BlockInfo, BlockTransaction, BlockTransactionCbor},
-        transaction::TransactionInfo,
+        transaction::TransactionInfo, BlockTxInfoRequest,
     },
     Client,
 };
@@ -195,7 +195,7 @@ async fn test_get_block_transaction_cbor() {
 async fn test_get_block_transaction_info() {
     let (mock_server, client) = setup_test_client().await;
 
-    let options = koios_sdk::models::block::BlockTxInfoRequest {
+    let options = BlockTxInfoRequest {
         block_hashes: vec![
             "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e".to_string(),
         ],

@@ -386,11 +386,9 @@ impl Client {
 
 #[cfg(test)]
 mod tests {
-    use crate::models::ProposalType;
-
     use super::*;
     use serde_json::json;
-    use wiremock::matchers::{method, path, query_param};
+    use wiremock::matchers::{method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]

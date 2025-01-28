@@ -1,7 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use super::AssetItem;
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScriptInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -132,30 +130,6 @@ pub struct ScriptList {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UtxoInfo {
-    pub tx_hash: String,
-    pub tx_index: u64,
-    pub address: String,
-    pub value: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub stake_address: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub payment_cred: Option<String>,
-    pub epoch_no: u64,
-    pub block_height: u64,
-    pub block_time: u64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub datum_hash: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub inline_datum: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub reference_script: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub asset_list: Option<Vec<AssetItem>>,
-    pub is_spent: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TxUtxos {
     pub tx_hash: String,
     pub inputs: Vec<UtxoDetail>,
@@ -195,35 +169,6 @@ impl ScriptList {
     }
 }
 
-impl UtxoInfo {
-    pub fn new(
-        tx_hash: String,
-        tx_index: u64,
-        address: String,
-        value: String,
-        epoch_no: u64,
-        block_height: u64,
-        block_time: u64,
-        is_spent: bool,
-    ) -> Self {
-        Self {
-            tx_hash,
-            tx_index,
-            address,
-            value,
-            stake_address: None,
-            payment_cred: None,
-            epoch_no,
-            block_height,
-            block_time,
-            datum_hash: None,
-            inline_datum: None,
-            reference_script: None,
-            asset_list: None,
-            is_spent,
-        }
-    }
-}
 
 impl TxUtxos {
     pub fn new(tx_hash: String) -> Self {

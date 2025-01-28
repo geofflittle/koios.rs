@@ -121,7 +121,7 @@ pub struct TransactionIdsRequest {
 }
 
 /// Request body for transaction information
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct TransactionInfoRequest {
     #[serde(rename = "_tx_hashes")]
     pub tx_hashes: Vec<String>,

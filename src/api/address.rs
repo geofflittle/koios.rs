@@ -1,15 +1,10 @@
 use crate::{
     error::Result,
     models::{
-        address::{AddressInfo, AddressAsset, AddressTransaction},
-        utxo::UtxoInfo,
+        address::{AddressAsset, AddressInfo, AddressTransaction},
         requests::{
-            PaymentAddressesRequest,
-            PaymentAddressesWithExtendedRequest,
-            CredentialUtxosRequest,
-            AddressTransactionsRequest,
-            CredentialTransactionsRequest,
-        },
+            AddressTransactionsRequest, CredentialTransactionsRequest, CredentialUtxosRequest, PaymentAddressesRequest, PaymentAddressesWithExtendedRequest
+        }, UtxoInfo,
     },
     Client,
 };

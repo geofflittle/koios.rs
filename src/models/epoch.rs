@@ -129,7 +129,7 @@ pub struct EpochParams {
     pub min_fee_ref_script_cost_per_byte: Option<u64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Copy, Deserialize)]
 pub struct EpochBlockProtocol {
     pub proto_major: u64,
     pub proto_minor: u64,

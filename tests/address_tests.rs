@@ -1,16 +1,13 @@
 // tests/address_tests.rs
 
 use koios_sdk::{
+    models::address::{AddressAsset, AddressInfo, AddressTransaction},
     Client,
-    models::{
-        address::{AddressInfo, AddressTransaction, AddressAsset},
-        utxo::UtxoInfo,
-    },
 };
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use wiremock::{
-    matchers::{method, path, header, body_json},
+    matchers::{body_json, header, method, path},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -104,9 +101,15 @@ async fn test_get_address_utxos() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_address_utxos(&addresses, Some(true)).await.unwrap();
+    let response = client
+        .get_address_utxos(&addresses, Some(true))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].value, "12345678");
     assert!(!response[0].is_spent);
 }
@@ -115,9 +118,8 @@ async fn test_get_address_utxos() {
 async fn test_get_credential_utxos() {
     let (mock_server, client) = setup_test_client().await;
 
-    let payment_credentials = vec![
-        "025b0a8f85cb8a46e1dda3fae5d22f07e2d56abb4019a2129c5d6c52".to_string()
-    ];
+    let payment_credentials =
+        vec!["025b0a8f85cb8a46e1dda3fae5d22f07e2d56abb4019a2129c5d6c52".to_string()];
 
     let mock_response = json!([{
         "tx_hash": "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e",
@@ -147,10 +149,19 @@ async fn test_get_credential_utxos() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_credential_utxos(&payment_credentials, Some(true)).await.unwrap();
+    let response = client
+        .get_credential_utxos(&payment_credentials, Some(true))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
-    assert_eq!(response[0].payment_cred.as_ref().unwrap(), "025b0a8f85cb8a46e1dda3fae5d22f07e2d56abb4019a2129c5d6c52");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
+    assert_eq!(
+        response[0].payment_cred.as_ref().unwrap(),
+        "025b0a8f85cb8a46e1dda3fae5d22f07e2d56abb4019a2129c5d6c52"
+    );
 }
 
 #[tokio::test]
@@ -179,9 +190,15 @@ async fn test_get_address_transactions() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_address_transactions(&addresses, Some(7017000)).await.unwrap();
+    let response = client
+        .get_address_transactions(&addresses, Some(7017000))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].epoch_no, 321);
     assert_eq!(response[0].block_height, 7017300);
 }
@@ -190,9 +207,8 @@ async fn test_get_address_transactions() {
 async fn test_get_credential_transactions() {
     let (mock_server, client) = setup_test_client().await;
 
-    let payment_credentials = vec![
-        "025b0a8f85cb8a46e1dda3fae5d22f07e2d56abb4019a2129c5d6c52".to_string()
-    ];
+    let payment_credentials =
+        vec!["025b0a8f85cb8a46e1dda3fae5d22f07e2d56abb4019a2129c5d6c52".to_string()];
 
     let mock_response = json!([{
         "tx_hash": "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e",
@@ -212,9 +228,15 @@ async fn test_get_credential_transactions() {
         .mount(&mock_server)
         .await;
 
-    let response = client.get_credential_transactions(&payment_credentials, Some(7017000)).await.unwrap();
+    let response = client
+        .get_credential_transactions(&payment_credentials, Some(7017000))
+        .await
+        .unwrap();
     assert_eq!(response.len(), 1);
-    assert_eq!(response[0].tx_hash, "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e");
+    assert_eq!(
+        response[0].tx_hash,
+        "f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e"
+    );
     assert_eq!(response[0].block_height, 7017300);
 }
 
@@ -248,7 +270,10 @@ async fn test_get_address_assets() {
     let response = client.get_address_assets(&addresses).await.unwrap();
     assert_eq!(response.len(), 1);
     assert_eq!(response[0].address, addresses[0]);
-    assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+    assert_eq!(
+        response[0].policy_id,
+        "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+    );
     assert_eq!(response[0].asset_name, "token1");
     assert_eq!(response[0].quantity, "1000000");
     assert_eq!(response[0].decimals.unwrap(), 6);

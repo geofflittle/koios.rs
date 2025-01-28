@@ -1,11 +1,11 @@
 use crate::error::{Error, Result};
+use crate::models::UtxoInfo;
 use crate::{
     models::{
         requests::{TransactionIdsRequest, TransactionInfoRequest, UtxoRefsWithExtendedRequest},
         transaction::{
             TransactionCbor, TransactionInfo, TransactionMetadata, TransactionStatus, TxMetaLabels,
         },
-        utxo::UtxoInfo,
     },
     Client,
 };

@@ -4,7 +4,6 @@ use crate::{
     types::{EpochNo, IncludeNextEpoch},
     Client,
 };
-use serde::Serialize;
 
 impl Client {
     /// Get the epoch information, all epochs if no epoch specified

@@ -1,8 +1,8 @@
 use crate::{
     error::Result,
     models::{
-        block::{Block, BlockInfo, BlockTransaction, BlockTransactionCbor, BlockHashesRequest, BlockTxInfoRequest},
-        transaction::TransactionInfo,
+        block::{Block, BlockInfo, BlockTransaction, BlockTransactionCbor},
+        transaction::TransactionInfo, BlockHashesRequest, BlockTxInfoRequest,
     },
     Client,
 };
@@ -152,7 +152,6 @@ impl Client {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::Client;
     use pretty_assertions::assert_eq;
     use wiremock::{Mock, MockServer, ResponseTemplate};

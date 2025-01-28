@@ -42,7 +42,7 @@ pub struct Totals {
     pub deposits_proposal: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Copy, Deserialize)]
 pub struct CliProtocolParams {
     pub collateral_percentage: u64,
     pub max_block_body_size: u64,
@@ -66,7 +66,7 @@ pub struct CliProtocolParams {
     pub utxo_cost_per_byte: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Copy, Deserialize)]
 pub struct ProtocolVersion {
     pub major: u64,
     pub minor: u64,

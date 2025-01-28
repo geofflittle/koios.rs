@@ -2,19 +2,14 @@ use crate::{
     error::Result,
     models::{
         account::{
-            AccountList, AccountInfo, AccountRewards, AccountUpdates,
-            AccountAddresses, AccountAssets, AccountHistory
+            AccountAddresses, AccountAssets, AccountHistory, AccountInfo, AccountList, AccountRewards, AccountUpdates
         },
-        utxo::UtxoInfo,
         address::AddressTransaction,
         requests::{
-            StakeAddressesRequest,
-            StakeAddressesWithExtendedRequest,
-            StakeAddressesWithEpochRequest,
-            StakeAddressesWithFirstOnlyAndEmptyRequest,
-        },
+            StakeAddressesRequest, StakeAddressesWithEpochRequest, StakeAddressesWithExtendedRequest, StakeAddressesWithFirstOnlyAndEmptyRequest
+        }, UtxoInfo,
     },
-    types::{StakeAddress, AfterBlockHeight},
+    types::{AfterBlockHeight, StakeAddress},
     Client,
 };
 

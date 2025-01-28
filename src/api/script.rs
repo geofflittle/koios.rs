@@ -1,11 +1,9 @@
 use crate::{
     error::Result,
     models::{
-        script::{ScriptInfo, ScriptList, ScriptRedeemer},
-        utxo::UtxoInfo,
-        requests::ScriptHashesRequest,
+        requests::ScriptHashesRequest, script::{ScriptInfo, ScriptList, ScriptRedeemer}, UtxoInfo
     },
-    types::{ScriptHash, Extended},
+    types::{Extended, ScriptHash},
     Client,
 };
 

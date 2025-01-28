@@ -3,7 +3,7 @@ use crate::{
     models::{
         asset::{
             AssetHistory, AssetInfo, AssetList, AssetTokenRegistry, PolicyAssetList
-        }, requests::{AssetListRequest, AssetListWithExtendedRequest}, utxo::UtxoInfo, AddressTransaction, AssetNftAddress, AssetSummary, PolicyAssetAddresses, PolicyAssetInfo, PolicyAssetMint
+        }, requests::{AssetListRequest, AssetListWithExtendedRequest}, AddressTransaction, AssetNftAddress, AssetSummary, PolicyAssetAddresses, PolicyAssetInfo, PolicyAssetMint, UtxoInfo
     },
     types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft},
     Client,

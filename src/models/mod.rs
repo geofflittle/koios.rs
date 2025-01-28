@@ -6,10 +6,9 @@ pub mod epoch;
 pub mod governance;
 pub mod network;
 pub mod pool;
+pub mod requests;
 pub mod script;
 pub mod transaction;
-pub mod utxo;
-pub mod requests;
 
 pub use account::*;
 pub use address::*;
@@ -19,10 +18,9 @@ pub use epoch::*;
 pub use governance::*;
 pub use network::*;
 pub use pool::*;
+pub use requests::*;
 pub use script::*;
 pub use transaction::*;
-pub use utxo::*;
-pub use requests::*;
 
 // Common types that might be used across multiple modules
 use serde::{Deserialize, Serialize};
