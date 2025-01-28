@@ -83,7 +83,7 @@ impl Client {
     /// }
     /// ```
     pub async fn get_account_info_cached(&self, stake_addresses: &[String]) -> Result<Vec<AccountInfo>> {
-        let request = StakeAddressesRequest::new(stake_addresses.to_vec());
+        let request: StakeAddressesRequest = StakeAddressesRequest::new(stake_addresses.to_vec());
         self.post("/account_info_cached", &request).await
     }
 
@@ -149,13 +149,21 @@ impl Client {
         stake_address: StakeAddress,
         after_block_height: Option<AfterBlockHeight>,
     ) -> Result<Vec<AddressTransaction>> {
-        let mut endpoint = format!("/account_txs?_stake_address={}", stake_address.value());
+        // Encode stake address
+        let encoded_stake_addr = urlencoding::encode(stake_address.value()).to_string();
+        
+        // Start building endpoint with encoded stake address
+        let mut endpoint = format!("/account_txs?_stake_address={}", encoded_stake_addr);
+    
+        // Add encoded block height if present
         if let Some(height) = after_block_height {
-            endpoint.push_str(&format!("&_after_block_height={}", height.value()));
+            let encoded_height = urlencoding::encode(&height.value().to_string()).to_string();
+            endpoint.push_str(&format!("&_after_block_height={}", encoded_height));
         }
+    
         self.get(&endpoint).await
     }
-
+    
     /// Get the full rewards history for given stake addresses
     /// 
     /// # Arguments
@@ -167,7 +175,6 @@ impl Client {
     /// 
     /// ```no_run
     /// use koios_sdk::Client;
-    /// use koios_sdk::types::EpochNo;
     /// 
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -175,7 +182,8 @@ impl Client {
     ///     let stake_addresses = vec![
     ///         "stake1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7".to_string()
     ///     ];
-    ///     let rewards = client.get_account_rewards(&stake_addresses, Some(EpochNo::new("320"))).await?;
+    ///     let epoch_no = Some("320".to_string());
+    ///     let rewards = client.get_account_rewards(&stake_addresses, epoch_no).await?;
     ///     println!("Account rewards: {:?}", rewards);
     ///     Ok(())
     /// }
@@ -185,7 +193,10 @@ impl Client {
         stake_addresses: &[String],
         epoch_no: Option<String>,
     ) -> Result<Vec<AccountRewards>> {
-        let request = StakeAddressesWithEpochRequest::new(stake_addresses.to_vec(), epoch_no.map(|e| e.parse().unwrap()));
+        let request = StakeAddressesWithEpochRequest::new(
+            stake_addresses.to_vec(), 
+            epoch_no.map(|e| e.parse().unwrap())
+        );
         self.post("/account_rewards", &request).await
     }
 
@@ -296,7 +307,6 @@ impl Client {
     /// 
     /// ```no_run
     /// use koios_sdk::Client;
-    /// use koios_sdk::types::EpochNo;
     /// 
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -304,7 +314,8 @@ impl Client {
     ///     let stake_addresses = vec![
     ///         "stake1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7".to_string()
     ///     ];
-    ///     let history = client.get_account_history(&stake_addresses, Some(EpochNo::new("320"))).await?;
+    ///     let epoch_no = Some("320".to_string());
+    ///     let history = client.get_account_history(&stake_addresses, epoch_no).await?;
     ///     println!("Account history: {:?}", history);
     ///     Ok(())
     /// }
@@ -314,7 +325,11 @@ impl Client {
         stake_addresses: &[String],
         epoch_no: Option<String>,
     ) -> Result<Vec<AccountHistory>> {
-        let request = StakeAddressesWithEpochRequest::new(stake_addresses.to_vec(), epoch_no.map(|e| e.parse().unwrap()));
+        let request = StakeAddressesWithEpochRequest::new(
+            stake_addresses.to_vec(),
+            epoch_no.map(|e| e.parse().unwrap())
+        );
         self.post("/account_history", &request).await
     }
+
 }

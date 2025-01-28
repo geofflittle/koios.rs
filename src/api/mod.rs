@@ -12,4 +12,3 @@ pub mod pool;
 pub mod script;
 pub mod transaction;
 
-// Re-export specific types/functions that are meant to be public

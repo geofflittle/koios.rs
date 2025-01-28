@@ -8,6 +8,7 @@ use crate::{
     },
     Client,
 };
+use urlencoding::encode;
 
 impl Client {
     /// Get address info - balance, associated stake address (if any) and UTxO set for given addresses
@@ -33,7 +34,10 @@ impl Client {
     /// }
     /// ```
     pub async fn get_address_info(&self, addresses: &[String]) -> Result<Vec<AddressInfo>> {
-        let request = PaymentAddressesRequest::new(addresses.to_vec());
+        let encoded_addresses: Vec<String> = addresses.iter()
+            .map(|addr| encode(addr).into_owned())
+            .collect();
+        let request = PaymentAddressesRequest::new(encoded_addresses);
         self.post("/address_info", &request).await
     }
 
@@ -61,7 +65,10 @@ impl Client {
     /// }
     /// ```
     pub async fn get_address_utxos(&self, addresses: &[String], extended: Option<bool>) -> Result<Vec<UtxoInfo>> {
-        let request = PaymentAddressesWithExtendedRequest::new(addresses.to_vec(), extended);
+        let encoded_addresses: Vec<String> = addresses.iter()
+            .map(|addr| encode(addr).into_owned())
+            .collect();
+        let request = PaymentAddressesWithExtendedRequest::new(encoded_addresses, extended);
         self.post("/address_utxos", &request).await
     }
 
@@ -93,7 +100,10 @@ impl Client {
         payment_credentials: &[String],
         extended: Option<bool>,
     ) -> Result<Vec<UtxoInfo>> {
-        let request = CredentialUtxosRequest::new(payment_credentials.to_vec(), extended);
+        let encoded_credentials: Vec<String> = payment_credentials.iter()
+            .map(|cred| encode(cred).into_owned())
+            .collect();
+        let request = CredentialUtxosRequest::new(encoded_credentials, extended);
         self.post("/credential_utxos", &request).await
     }
 
@@ -125,7 +135,10 @@ impl Client {
         addresses: &[String],
         after_block_height: Option<u64>,
     ) -> Result<Vec<AddressTransaction>> {
-        let request = AddressTransactionsRequest::new(addresses.to_vec(), after_block_height);
+        let encoded_addresses: Vec<String> = addresses.iter()
+            .map(|addr| encode(addr).into_owned())
+            .collect();
+        let request = AddressTransactionsRequest::new(encoded_addresses, after_block_height);
         self.post("/address_txs", &request).await
     }
 
@@ -157,7 +170,10 @@ impl Client {
         payment_credentials: &[String],
         after_block_height: Option<u64>,
     ) -> Result<Vec<AddressTransaction>> {
-        let request = CredentialTransactionsRequest::new(payment_credentials.to_vec(), after_block_height);
+        let encoded_credentials: Vec<String> = payment_credentials.iter()
+            .map(|cred| encode(cred).into_owned())
+            .collect();
+        let request = CredentialTransactionsRequest::new(encoded_credentials, after_block_height);
         self.post("/credential_txs", &request).await
     }
 
@@ -184,7 +200,10 @@ impl Client {
     /// }
     /// ```
     pub async fn get_address_assets(&self, addresses: &[String]) -> Result<Vec<AddressAsset>> {
-        let request = PaymentAddressesRequest::new(addresses.to_vec());
+        let encoded_addresses: Vec<String> = addresses.iter()
+            .map(|addr| encode(addr).into_owned())
+            .collect();
+        let request = PaymentAddressesRequest::new(encoded_addresses);
         self.post("/address_assets", &request).await
     }
 }

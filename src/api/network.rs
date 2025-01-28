@@ -6,6 +6,7 @@ use crate::{
     types::EpochNo,
     Client,
 };
+use urlencoding::encode;
 
 impl Client {
     /// Get the tip info about the latest block seen by chain
@@ -22,12 +23,12 @@ impl Client {
     /// lovelace for specified epoch, all epochs if empty
     pub async fn get_totals(&self, epoch_no: Option<EpochNo>) -> Result<Vec<Totals>> {
         let endpoint = match epoch_no {
-            Some(epoch) => format!("/totals?_epoch_no={}", epoch.value()),
+            Some(epoch) => format!("/totals?_epoch_no={}", encode(&epoch.value())),
             None => "/totals".to_string(),
         };
         self.get(&endpoint).await
     }
-
+    
     /// Get all parameter update proposals submitted to the chain starting Shelley era
     pub async fn get_param_updates(&self) -> Result<Vec<ParamUpdate>> {
         self.get("/param_updates").await

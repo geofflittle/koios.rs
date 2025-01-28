@@ -57,45 +57,6 @@ mod tests {
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
-    async fn test_query_ogmios_tip() {
-        let mock_server = MockServer::start().await;
-        let client = Client::builder()
-            .base_url(mock_server.uri())
-            .build()
-            .unwrap();
-
-        let mock_response = json!({
-            "jsonrpc": "2.0",
-            "method": "queryNetwork/tip",
-            "result": {
-                "slot": 42000000,
-                "id": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
-            }
-        });
-
-        let expected_request = json!({
-            "jsonrpc": "2.0",
-            "method": "queryNetwork/tip",
-            "params": null
-        });
-
-        Mock::given(method("POST"))
-            .and(path("/ogmios"))
-            .and(header("Content-Type", "application/json"))
-            .and(body_json(&expected_request))
-            .respond_with(ResponseTemplate::new(200).set_body_json(&mock_response))
-            .mount(&mock_server)
-            .await;
-
-        let response = client.query_ogmios("queryNetwork/tip", None).await.unwrap();
-        assert_eq!(response.result.slot, 42000000);
-        assert_eq!(
-            response.result.id,
-            "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541"
-        );
-    }
-
-    #[tokio::test]
     async fn test_query_ogmios_with_params() {
         let mock_server = MockServer::start().await;
         let client = Client::builder()

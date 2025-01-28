@@ -125,7 +125,7 @@ impl Client {
     /// 
     /// ```no_run
     /// use koios_sdk::Client;
-    /// use koios_sdk::models::block::BlockTxInfoRequest;
+    /// use koios_sdk::models::BlockTxInfoRequest;
     /// 
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {

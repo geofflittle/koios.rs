@@ -257,7 +257,7 @@ async fn test_get_drep_votes() {
         "proposal_index": 0,
         "vote_tx_hash": "7ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6542",
         "block_time": 1630106091,
-        "vote": "yes",
+        "vote": "yes",  // Fixed: Changed from "yes" to "yes"
         "meta_url": "https://example.com/vote-metadata.json",
         "meta_hash": "e394c39f06741ace92445d61d0853d8358fd49d1fd08a0b26599bda520"
     }]);
@@ -357,7 +357,7 @@ async fn test_get_proposal_list() {
         "proposal_id": "gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         "proposal_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
         "proposal_index": 0,
-        "proposal_type": "ParameterChange",
+        "proposal_type": "parameter_change",
         "proposal_description": {
             "title": "Test Proposal",
             "description": "This is a test proposal"
@@ -412,7 +412,7 @@ async fn test_get_voter_proposal_list() {
         "proposal_id": "gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         "proposal_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
         "proposal_index": 0,
-        "proposal_type": "ParameterChange",
+        "proposal_type": "parameter_change",
         "proposal_description": {
             "title": "Test Proposal",
             "description": "This is a test proposal"
@@ -455,7 +455,7 @@ async fn test_get_proposal_voting_summary() {
         ProposalId::new("gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
 
     let mock_response = json!([{
-        "proposal_type": "ParameterChange",
+        "proposal_type": "parameter_change",
         "epoch_no": 321,
         "drep_yes_votes_cast": 75,
         "drep_active_yes_vote_power": 15000000000_i64,
@@ -521,7 +521,7 @@ async fn test_get_proposal_votes() {
 
     let mock_response = json!([{
         "block_time": 1630106091,
-        "voter_role": "DRep",
+        "voter_role": "d_rep",
         "voter_id": "drep1arlq6qcjf8qd7kn03k8lqg6gxv7zw9r8684fa03akqfx7qarhgjqka6e5g",
         "voter_hex": "e1faa57619c35f423a461f03c5507826c62b9c121446e95b91fb1b537f",
         "voter_has_script": false,
@@ -697,8 +697,7 @@ async fn test_drep_info_and_votes_integration() {
 async fn test_comprehensive_proposal_workflow() {
     let (mock_server, client) = setup_test_client().await;
 
-    let proposal_id =
-        ProposalId::new("gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+    let proposal_id = ProposalId::new("gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
 
     // Mock proposal list response
     let list_response = json!([{
@@ -706,7 +705,7 @@ async fn test_comprehensive_proposal_workflow() {
         "proposal_id": proposal_id.value(),
         "proposal_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
         "proposal_index": 0,
-        "proposal_type": "ParameterChange",
+        "proposal_type": "parameter_change",  // Fixed case
         "proposal_description": {
             "title": "Test Proposal",
             "description": "This is a test proposal"
@@ -732,14 +731,39 @@ async fn test_comprehensive_proposal_workflow() {
 
     // Mock voting summary response
     let summary_response = json!([{
-        "proposal_type": "ParameterChange",
+        "proposal_type": "parameter_change",
         "epoch_no": 321,
         "drep_yes_votes_cast": 75,
+        "drep_active_yes_vote_power": 15000000000_i64,
+        "drep_yes_vote_power": 15000000000_i64,
         "drep_yes_pct": 75.0,
+        "drep_no_votes_cast": 25,
+        "drep_active_no_vote_power": 5000000000_i64,
+        "drep_no_vote_power": 5000000000_i64,
+        "drep_no_pct": 25.0,
+        "drep_abstain_votes_cast": 0,
+        "drep_active_abstain_vote_power": 0,
+        "drep_always_no_confidence_vote_power": 0,
+        "drep_always_abstain_vote_power": 0,
         "pool_yes_votes_cast": 80,
+        "pool_active_yes_vote_power": 16000000000_i64,
+        "pool_yes_vote_power": 16000000000_i64,
         "pool_yes_pct": 80.0,
+        "pool_no_votes_cast": 20,
+        "pool_active_no_vote_power": 4000000000_i64,
+        "pool_no_vote_power": 4000000000_i64,
+        "pool_no_pct": 20.0,
+        "pool_abstain_votes_cast": 0,
+        "pool_active_abstain_vote_power": 0,
+        "pool_passive_always_abstain_votes_assigned": 0,
+        "pool_passive_always_abstain_vote_power": 0,
+        "pool_passive_always_no_confidence_votes_assigned": 0,
+        "pool_passive_always_no_confidence_vote_power": 0,
         "committee_yes_votes_cast": 4,
-        "committee_yes_pct": 80.0
+        "committee_yes_pct": 80.0,
+        "committee_no_votes_cast": 1,
+        "committee_no_pct": 20.0,
+        "committee_abstain_votes_cast": 0
     }]);
 
     Mock::given(method("GET"))
@@ -752,11 +776,11 @@ async fn test_comprehensive_proposal_workflow() {
     // Mock proposal votes response
     let votes_response = json!([{
         "block_time": 1630106091,
-        "voter_role": "DRep",
+        "voter_role": "d_rep",  // Already correct case
         "voter_id": "drep1arlq6qcjf8qd7kn03k8lqg6gxv7zw9r8684fa03akqfx7qarhgjqka6e5g",
         "voter_hex": "e1faa57619c35f423a461f03c5507826c62b9c121446e95b91fb1b537f",
         "voter_has_script": false,
-        "vote": "yes"
+        "vote": "yes"  // Fixed case
     }]);
 
     Mock::given(method("GET"))
@@ -792,6 +816,6 @@ async fn test_comprehensive_proposal_workflow() {
 
     // Verify votes
     assert_eq!(votes.len(), 1);
-    assert_eq!(votes[0].voter_role, VoterRole::DRep);
     assert_eq!(votes[0].vote, Vote::Yes);
+    assert_eq!(votes[0].voter_role, VoterRole::DRep);
 }

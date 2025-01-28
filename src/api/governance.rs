@@ -1,11 +1,15 @@
 use crate::{
     error::Result,
     models::{
-        governance::{DrepEpochSummary, DrepHistory, DrepInfo, DrepMetadata, DrepUpdate, DrepVote}, requests::DrepIdBulkRequest, CommitteeInfo, CommitteeVotes, ProposalList, ProposalVote, ProposalVotingSummary, VoterProposalList
+        governance::{DrepEpochSummary, DrepHistory, DrepInfo, DrepMetadata, DrepUpdate, DrepVote},
+        requests::DrepIdBulkRequest,
+        CommitteeInfo, CommitteeVotes, ProposalList, ProposalVote, ProposalVotingSummary,
+        VoterProposalList,
     },
     types::{CcHotId, DrepId, EpochNo, ProposalId, VoterId},
     Client,
 };
+use urlencoding::encode;
 
 impl Client {
     /// Get summary of voting power and DRep count for each epoch
@@ -33,7 +37,7 @@ impl Client {
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<DrepEpochSummary>> {
         let endpoint = if let Some(epoch) = epoch_no {
-            format!("/drep_epoch_summary?_epoch_no={}", epoch.value())
+            format!("/drep_epoch_summary?_epoch_no={}", encode(&epoch.value()))
         } else {
             "/drep_epoch_summary".to_string()
         };
@@ -137,13 +141,12 @@ impl Client {
     /// ```
     pub async fn get_drep_updates(&self, drep_id: Option<DrepId>) -> Result<Vec<DrepUpdate>> {
         let endpoint = if let Some(id) = drep_id {
-            format!("/drep_updates?_drep_id={}", id.value())
+            format!("/drep_updates?_drep_id={}", encode(&id.value()))
         } else {
             "/drep_updates".to_string()
         };
         self.get(&endpoint).await
     }
-
     /// Get history of DReps voting power against each (or requested) epoch
     ///
     /// # Arguments
@@ -176,11 +179,11 @@ impl Client {
         let mut params = Vec::new();
 
         if let Some(epoch) = epoch_no {
-            params.push(format!("_epoch_no={}", epoch.value()));
+            params.push(format!("_epoch_no={}", encode(&epoch.value())));
         }
 
         if let Some(id) = drep_id {
-            params.push(format!("_drep_id={}", id.value()));
+            params.push(format!("_drep_id={}", encode(&id.value())));
         }
 
         let endpoint = if params.is_empty() {
@@ -215,8 +218,11 @@ impl Client {
     /// }
     /// ```
     pub async fn get_drep_votes(&self, drep_id: &DrepId) -> Result<Vec<DrepVote>> {
-        self.get(&format!("/drep_votes?_drep_id={}", drep_id.value()))
-            .await
+        self.get(&format!(
+            "/drep_votes?_drep_id={}",
+            encode(&drep_id.value())
+        ))
+        .await
     }
 
     /// Get information about active committee and its members
@@ -263,7 +269,7 @@ impl Client {
     pub async fn get_committee_votes(&self, cc_hot_id: &CcHotId) -> Result<Vec<CommitteeVotes>> {
         self.get(&format!(
             "/committee_votes?_cc_hot_id={}",
-            cc_hot_id.value()
+            encode(&cc_hot_id.value())
         ))
         .await
     }
@@ -315,7 +321,7 @@ impl Client {
     ) -> Result<Vec<VoterProposalList>> {
         self.get(&format!(
             "/voter_proposal_list?_voter_id={}",
-            voter_id.value()
+            encode(&voter_id.value())
         ))
         .await
     }
@@ -348,7 +354,7 @@ impl Client {
     ) -> Result<Vec<ProposalVotingSummary>> {
         self.get(&format!(
             "/proposal_voting_summary?_proposal_id={}",
-            proposal_id.value()
+            encode(&proposal_id.value())
         ))
         .await
     }
@@ -378,7 +384,7 @@ impl Client {
     pub async fn get_proposal_votes(&self, proposal_id: &ProposalId) -> Result<Vec<ProposalVote>> {
         self.get(&format!(
             "/proposal_votes?_proposal_id={}",
-            proposal_id.value()
+            encode(&proposal_id.value())
         ))
         .await
     }
@@ -439,7 +445,7 @@ mod tests {
             "proposal_id": "gov_action1abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
             "proposal_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
             "proposal_index": 0,
-            "proposal_type": "ParameterChange",
+            "proposal_type": "parameter_change",
             "proposal_description": "Change protocol parameter X",
             "deposit": "1000000000",
             "return_address": "addr1qxqs59lphg8g6qndelq8xwqn60ag3aeyfcp33c2kdp46a09re5df3pzwwmyq946axfcejy5n4x0y99wqpgtp2gd0k09qsgy6pz",

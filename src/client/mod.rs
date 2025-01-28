@@ -111,19 +111,31 @@ impl Client {
         }
 
         let response = request.send().await?;
+        let status = response.status();
+        let text = response.text().await?;
 
-        match response.status() {
-            StatusCode::OK => Ok(response.json().await?),
-            status => {
-                let message = response
-                    .text()
-                    .await
-                    .unwrap_or_else(|_| "Unknown error".to_string());
-                Err(Error::Api {
-                    status: status.as_u16(),
-                    message,
-                })
+        // Parse JSON-RPC error response
+        if !status.is_success() {
+            if let Ok(json) = serde_json::from_str::<serde_json::Value>(&text) {
+                if let Some(error) = json.get("error") {
+                    if let Some(message) = error.get("message").and_then(|m| m.as_str()) {
+                        return Err(Error::Api {
+                            status: status.as_u16(),
+                            message: message.to_string(),
+                        });
+                    }
+                }
             }
+            return Err(Error::Api {
+                status: status.as_u16(),
+                message: text,
+            });
+        }
+
+        // Parse successful response
+        match serde_json::from_str(&text) {
+            Ok(value) => Ok(value),
+            Err(e) => Err(Error::Json(e)),
         }
     }
 

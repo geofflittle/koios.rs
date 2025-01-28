@@ -35,7 +35,7 @@ async fn test_get_script_info() {
     let mock_response = json!([{
         "script_hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
         "creation_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
-        "type": "plutus_v1",
+        "type": "plutusv1",
         "value": {
             "constructor": 0,
             "fields": []
@@ -92,7 +92,7 @@ async fn test_get_plutus_script_list() {
     let mock_response = json!([{
         "script_hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
         "creation_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
-        "type": "plutus_v1",
+        "type": "plutusv1",
         "size": 42
     }]);
 
@@ -250,7 +250,7 @@ async fn test_script_info_and_redeemers_integration() {
     let info_response = json!([{
         "script_hash": script_hash,
         "creation_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
-        "type": "plutus_v1",
+        "type": "plutusv1",
         "value": {
             "constructor": 0,
             "fields": []
@@ -325,7 +325,7 @@ async fn test_batch_script_info() {
         {
             "script_hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
             "creation_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
-            "type": "plutus_v1",
+            "type": "plutusv1",
             "value": {
                 "constructor": 0,
                 "fields": []
@@ -336,7 +336,7 @@ async fn test_batch_script_info() {
         {
             "script_hash": "77f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678657",
             "creation_tx_hash": "7ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6542",
-            "type": "plutus_v2",
+            "type": "plutusv2",
             "value": {
                 "constructor": 1,
                 "fields": []
@@ -375,13 +375,14 @@ async fn test_script_redeemer_with_inline_datum() {
 
     let script_hash = "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656";
 
+    // Fixed: Changed unit_mem and unit_steps format to match RedeemerUnitValue enum
     let mock_response = json!([{
         "script_hash": script_hash,
         "redeemers": [{
             "tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
             "tx_index": 0,
-            "unit_mem": {"Int": 1000},
-            "unit_steps": {"Int": 500},
+            "unit_mem": 1000,  // Changed from object to direct number
+            "unit_steps": 500, // Changed from object to direct number
             "fee": "500000",
             "purpose": "mint",
             "datum_hash": null,
@@ -431,7 +432,7 @@ async fn test_script_utxos_with_reference_script() {
         "inline_datum": null,
         "reference_script": {
             "hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
-            "type": "plutus_v1",
+            "type": "plutusv1",
             "bytes": "4e4d01000033222220051200120011"
         },
         "asset_list": [],
@@ -459,15 +460,15 @@ async fn test_script_types_validation() {
 
     let script_hashes = vec!["67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656".to_string()];
 
-    // Test all script types
+    // Test each script type separately to avoid mock interference
     let script_types = vec![
-        ("plutus_v1", ScriptType::PlutusV1),
-        ("plutus_v2", ScriptType::PlutusV2),
+        ("plutusv1", ScriptType::PlutusV1),
+        ("plutusv2", ScriptType::PlutusV2),
         ("timelock", ScriptType::Timelock),
         ("multisig", ScriptType::Multisig),
     ];
 
-    for (type_str, script_type) in script_types {
+    for (type_str, expected_type) in script_types {
         let mock_response = json!([{
             "script_hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
             "creation_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
@@ -480,18 +481,23 @@ async fn test_script_types_validation() {
             "size": 42
         }]);
 
-        Mock::given(method("POST"))
+        // Create a new mock for each iteration
+        let _mock = Mock::given(method("POST"))
             .and(path("/script_info"))
             .and(header("Content-Type", "application/json"))
             .and(body_json(json!({
-                "_script_hashes": script_hashes
+                "_script_hashes": &script_hashes
             })))
             .respond_with(ResponseTemplate::new(200).set_body_json(&mock_response))
-            .mount(&mock_server)
+            .expect(1)  // Expect exactly one call
+            .mount_as_scoped(&mock_server)
             .await;
 
         let response = client.get_script_info(&script_hashes).await.unwrap();
         assert_eq!(response.len(), 1);
-        assert_eq!(response[0].script_type, script_type);
+        assert_eq!(response[0].script_type, expected_type, 
+            "Script type mismatch for input '{}': expected {:?}, got {:?}", 
+            type_str, expected_type, response[0].script_type
+        );
     }
 }

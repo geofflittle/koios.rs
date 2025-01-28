@@ -1,22 +1,24 @@
 use crate::{
     error::Result,
     models::{
-        asset::{
-            AssetHistory, AssetInfo, AssetList, AssetTokenRegistry, PolicyAssetList
-        }, requests::{AssetListRequest, AssetListWithExtendedRequest}, AddressTransaction, AssetNftAddress, AssetSummary, PolicyAssetAddresses, PolicyAssetInfo, PolicyAssetMint, UtxoInfo
+        asset::{AssetHistory, AssetInfo, AssetList, AssetTokenRegistry, PolicyAssetList},
+        requests::{AssetListRequest, AssetListWithExtendedRequest},
+        AddressTransaction, AssetNftAddress, AssetSummary, PolicyAssetAddresses, PolicyAssetInfo,
+        PolicyAssetMint, UtxoInfo,
     },
     types::{AfterBlockHeight, AssetName, AssetNameNft, AssetPolicy, AssetPolicyNft},
     Client,
 };
+use urlencoding::encode;
 
 impl Client {
     /// Get the list of all native assets (paginated)
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -30,17 +32,17 @@ impl Client {
     }
 
     /// Get the list of assets under the given policy (including balances)
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::AssetPolicy;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -52,17 +54,24 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_policy_asset_list(&self, policy_id: &AssetPolicy) -> Result<Vec<PolicyAssetList>> {
-        self.get(&format!("/policy_asset_list?_asset_policy={}", policy_id.value())).await
+    pub async fn get_policy_asset_list(
+        &self,
+        policy_id: &AssetPolicy,
+    ) -> Result<Vec<PolicyAssetList>> {
+        self.get(&format!(
+            "/policy_asset_list?_asset_policy={}",
+            encode(policy_id.value())
+        ))
+        .await
     }
 
     /// Get a list of assets registered via token registry on github
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -76,16 +85,16 @@ impl Client {
     }
 
     /// Get the information of a list of assets including first minting & token registry metadata
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `asset_list` - List of asset pairs (policy_id, asset_name) to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -106,17 +115,17 @@ impl Client {
     }
 
     /// Get the UTXO information of a list of assets
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `asset_list` - List of asset pairs (policy_id, asset_name) to query
     /// * `extended` - Optional flag to include extended information
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -141,18 +150,18 @@ impl Client {
     }
 
     /// Get the mint/burn history of an asset
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
     /// * `asset_name` - Asset name to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{AssetPolicy, AssetName};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -172,25 +181,25 @@ impl Client {
     ) -> Result<Vec<AssetHistory>> {
         self.get(&format!(
             "/asset_history?_asset_policy={}&_asset_name={}",
-            policy_id.value(),
-            asset_name.value()
-        )).await
+            encode(policy_id.value()),
+            encode(asset_name.value())
+        ))
+        .await
     }
 
-
-        /// Get the address where specified NFT currently resides
-    /// 
+    /// Get the address where specified NFT currently resides
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - NFT policy ID to query
     /// * `asset_name` - NFT asset name to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{AssetPolicyNft, AssetNameNft};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -210,23 +219,24 @@ impl Client {
     ) -> Result<Vec<AssetNftAddress>> {
         self.get(&format!(
             "/asset_nft_address?_asset_policy_nft={}&_asset_name_nft={}",
-            policy_id.value(),
-            asset_name.value()
-        )).await
+            encode(policy_id.value()),
+            encode(asset_name.value())
+        ))
+        .await
     }
 
     /// Get the list of addresses with quantity for each asset on the given policy
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::AssetPolicy;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -238,22 +248,29 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_policy_asset_addresses(&self, policy_id: &AssetPolicy) -> Result<Vec<PolicyAssetAddresses>> {
-        self.get(&format!("/policy_asset_addresses?_asset_policy={}", policy_id.value())).await
+    pub async fn get_policy_asset_addresses(
+        &self,
+        policy_id: &AssetPolicy,
+    ) -> Result<Vec<PolicyAssetAddresses>> {
+        self.get(&format!(
+            "/policy_asset_addresses?_asset_policy={}",
+            encode(policy_id.value())
+        ))
+        .await
     }
 
     /// Get the information for all assets under the same policy
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::AssetPolicy;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -265,22 +282,29 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_policy_asset_info(&self, policy_id: &AssetPolicy) -> Result<Vec<PolicyAssetInfo>> {
-        self.get(&format!("/policy_asset_info?_asset_policy={}", policy_id.value())).await
+    pub async fn get_policy_asset_info(
+        &self,
+        policy_id: &AssetPolicy,
+    ) -> Result<Vec<PolicyAssetInfo>> {
+        self.get(&format!(
+            "/policy_asset_info?_asset_policy={}",
+            encode(policy_id.value())
+        ))
+        .await
     }
 
     /// Get a list of mint or burn count details for all assets minted under a policy
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::AssetPolicy;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -292,23 +316,30 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_policy_asset_mints(&self, policy_id: &AssetPolicy) -> Result<Vec<PolicyAssetMint>> {
-        self.get(&format!("/policy_asset_mints?_asset_policy={}", policy_id.value())).await
+    pub async fn get_policy_asset_mints(
+        &self,
+        policy_id: &AssetPolicy,
+    ) -> Result<Vec<PolicyAssetMint>> {
+        self.get(&format!(
+            "/policy_asset_mints?_asset_policy={}",
+            encode(policy_id.value())
+        ))
+        .await
     }
 
     /// Get the summary of an asset
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
     /// * `asset_name` - Asset name to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{AssetPolicy, AssetName};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -328,26 +359,27 @@ impl Client {
     ) -> Result<Vec<AssetSummary>> {
         self.get(&format!(
             "/asset_summary?_asset_policy={}&_asset_name={}",
-            policy_id.value(),
-            asset_name.value()
-        )).await
+            encode(policy_id.value()),
+            encode(asset_name.value())
+        ))
+        .await
     }
 
     /// Get the list of current or all asset transaction hashes
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `policy_id` - Policy ID to query
     /// * `asset_name` - Asset name to query
     /// * `after_block_height` - Optional block height to filter from
     /// * `history` - Optional flag to include historical transactions
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{AssetPolicy, AssetName, AfterBlockHeight};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -374,8 +406,8 @@ impl Client {
     ) -> Result<Vec<AddressTransaction>> {
         let mut endpoint = format!(
             "/asset_txs?_asset_policy={}&_asset_name={}",
-            policy_id.value(),
-            asset_name.value()
+            encode(policy_id.value()),
+            encode(asset_name.value())
         );
 
         if let Some(height) = after_block_height {
@@ -388,15 +420,14 @@ impl Client {
 
         self.get(&endpoint).await
     }
-
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path, query_param};
     use serde_json::json;
+    use wiremock::matchers::{method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_asset_list() {
@@ -421,9 +452,11 @@ mod tests {
 
         let response = client.get_asset_list().await.unwrap();
         assert_eq!(response.len(), 1);
-        assert_eq!(response[0].policy_id, "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209");
+        assert_eq!(
+            response[0].policy_id,
+            "1e349c9bdea19fd6c147626a5260bc44b71635f398b67c59881df209"
+        );
     }
-
 
     #[tokio::test]
     async fn test_get_policy_asset_info() {
@@ -454,7 +487,10 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let response = client.get_policy_asset_info(&AssetPolicy::new(policy_id)).await.unwrap();
+        let response = client
+            .get_policy_asset_info(&AssetPolicy::new(policy_id))
+            .await
+            .unwrap();
         assert_eq!(response.len(), 1);
         assert_eq!(response[0].asset_name, "token1");
     }

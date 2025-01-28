@@ -131,7 +131,7 @@ pub struct PoolSnapshot {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
-#[serde(rename_all = "PascalCase")]
+#[serde(rename_all = "lowercase")]
 pub enum SnapshotType {
     Mark,
     Set,

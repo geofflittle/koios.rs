@@ -157,7 +157,7 @@ mod tests {
         let mock_response = json!([{
             "script_hash": "67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656",
             "creation_tx_hash": "6ed09ba58a56c6e946668038ba4d3cef8eb97a20cbf76c5970e1402e8a8d6541",
-            "type": "plutus_v1",
+            "type": "plutusv1",
             "size": 42
         }]);
 

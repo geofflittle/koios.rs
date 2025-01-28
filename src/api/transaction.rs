@@ -156,17 +156,17 @@ impl Client {
     }
 
     /// Submit an already serialized transaction to the network
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `cbor_data` - Raw CBOR data of the serialized transaction
-    /// 
+    ///
     /// # Returns
-    /// 
+    ///
     /// The transaction ID as a hex string on success
-    /// 
+    ///
     /// # Errors
-    /// 
+    ///
     /// Returns an error if:
     /// - The request fails
     /// - The server returns a non-202 status code
@@ -188,11 +188,11 @@ impl Client {
 
         // Send request and handle response
         let response = request.send().await?;
-        
+
         match response.status() {
             StatusCode::ACCEPTED => {
                 let tx_id: String = response.text().await?;
-                
+
                 // Validate transaction ID format (64 character hex string)
                 if tx_id.len() == 64 && tx_id.chars().all(|c| c.is_ascii_hexdigit()) {
                     Ok(tx_id)
@@ -202,16 +202,22 @@ impl Client {
                         message: "Invalid transaction ID format in response".to_string(),
                     })
                 }
-            },
+            }
             StatusCode::BAD_REQUEST => {
-                let message: String = response.text().await.unwrap_or_else(|_| "Transaction submission failed".to_string());
+                let message: String = response
+                    .text()
+                    .await
+                    .unwrap_or_else(|_| "Transaction submission failed".to_string());
                 Err(Error::Api {
                     status: 400,
                     message,
                 })
-            },
+            }
             status => {
-                let message: String = response.text().await.unwrap_or_else(|_| "Unknown error".to_string());
+                let message: String = response
+                    .text()
+                    .await
+                    .unwrap_or_else(|_| "Unknown error".to_string());
                 Err(Error::Api {
                     status: status.as_u16(),
                     message,

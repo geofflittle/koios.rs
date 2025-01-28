@@ -148,14 +148,15 @@ pub struct ParamUpdate {
     pub data: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct OgmiosTip {
     pub jsonrpc: String,
     pub method: String,
+    #[serde(default)]  // Handle missing result field
     pub result: OgmiosTipResult,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct OgmiosTipResult {
     pub slot: u64,
     pub id: String,

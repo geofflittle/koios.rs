@@ -502,8 +502,15 @@ async fn test_batch_transaction_info() {
             "block_hash": "43c66ecb78f5938d7a3bf2cef6b575acda9c86a7c0c27dd91cdcd9e2f0f6e683",
             "block_height": 7017300,
             "epoch_no": 321,
+            "epoch_slot": 85691,  // Added required field
+            "absolute_slot": 53384091,  // Added required field
+            "tx_timestamp": 1630106091,  // Added required field
+            "tx_block_index": 0,  // Added required field
+            "tx_size": 289,  // Added required field
             "total_output": "42000000",
             "fee": "168273",
+            "treasury_donation": "0",  // Added required field
+            "deposit": "0",  // Added required field
             "inputs": [],
             "outputs": []
         },
@@ -512,8 +519,15 @@ async fn test_batch_transaction_info() {
             "block_hash": "53c66ecb78f5938d7a3bf2cef6b575acda9c86a7c0c27dd91cdcd9e2f0f6e684",
             "block_height": 7017301,
             "epoch_no": 321,
+            "epoch_slot": 85692,
+            "absolute_slot": 53384092,
+            "tx_timestamp": 1630106092,
+            "tx_block_index": 0,
+            "tx_size": 290,
             "total_output": "50000000",
             "fee": "168274",
+            "treasury_donation": "0",
+            "deposit": "0",
             "inputs": [],
             "outputs": []
         }
@@ -557,6 +571,16 @@ async fn test_transaction_with_certificates() {
         "tx_hash": tx_hash,
         "block_hash": "43c66ecb78f5938d7a3bf2cef6b575acda9c86a7c0c27dd91cdcd9e2f0f6e683",
         "block_height": 7017300,
+        "epoch_no": 321,  // Added required field
+        "epoch_slot": 85691,  // Added required field
+        "absolute_slot": 53384091,  // Added required field
+        "tx_timestamp": 1630106091,  // Added required field
+        "tx_block_index": 0,  // Added required field
+        "tx_size": 289,  // Added required field
+        "total_output": "42000000",  // Added required field
+        "fee": "168273",  // Added required field
+        "treasury_donation": "0",  // Added required field
+        "deposit": "0",  // Added required field
         "certificates": [
             {
                 "index": 0,
@@ -603,6 +627,16 @@ async fn test_transaction_with_withdrawals() {
         "tx_hash": tx_hash,
         "block_hash": "43c66ecb78f5938d7a3bf2cef6b575acda9c86a7c0c27dd91cdcd9e2f0f6e683",
         "block_height": 7017300,
+        "epoch_no": 321,  // Added required field
+        "epoch_slot": 85691,  // Added required field
+        "absolute_slot": 53384091,  // Added required field
+        "tx_timestamp": 1630106091,  // Added required field
+        "tx_block_index": 0,  // Added required field
+        "tx_size": 289,  // Added required field
+        "total_output": "42000000",  // Added required field
+        "fee": "168273",  // Added required field
+        "treasury_donation": "0",  // Added required field
+        "deposit": "0",  // Added required field
         "withdrawals": [
             {
                 "amount": "1000000",

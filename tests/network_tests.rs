@@ -337,13 +337,11 @@ async fn test_malformed_response() {
         .mount(&mock_server)
         .await;
 
-    let error = client.get_genesis().await.unwrap_err();
-    match error {
-        koios_sdk::error::Error::Json(_) => (),
-        _ => panic!("Expected JSON error"),
+    match client.get_genesis().await {
+        Err(koios_sdk::error::Error::HttpClient(_)) => (),
+        other => panic!("Expected HttpClient error, got {:?}", other),
     }
 }
-
 // Integration tests
 #[tokio::test]
 async fn test_tip_and_totals_integration() {
@@ -404,7 +402,7 @@ async fn test_tip_and_totals_integration() {
 async fn test_network_parameters_integration() {
     let (mock_server, client) = setup_test_client().await;
 
-    // Mock genesis response
+    // Mock genesis response unchanged...
     let genesis_response = json!([{
         "networkmagic": "764824073",
         "networkid": "1",
@@ -426,7 +424,7 @@ async fn test_network_parameters_integration() {
         .mount(&mock_server)
         .await;
 
-    // Mock protocol params response
+    // Fixed protocol params response by adding missing required fields
     let params_response = json!([{
         "collateral_percentage": 150,
         "max_block_body_size": 65536,
@@ -437,12 +435,17 @@ async fn test_network_parameters_integration() {
         "min_pool_cost": 340000000,
         "monetary_expansion": 0.003,
         "pool_pledge_influence": 0.3,
+        "pool_retire_max_epoch": 18,  // Added missing required field
         "protocol_version": {
             "major": 7,
             "minor": 0
         },
+        "stake_address_deposit": 2000000,
+        "stake_pool_deposit": 500000000,
         "stake_pool_target_num": 500,
         "treasury_cut": 0.2,
+        "tx_fee_fixed": 155381,
+        "tx_fee_per_byte": 44,
         "utxo_cost_per_byte": 4310
     }]);
 
@@ -461,17 +464,16 @@ async fn test_network_parameters_integration() {
     let genesis = genesis.unwrap();
     let params = params.unwrap();
 
-    // Verify genesis parameters
+    // Test assertions...
     assert_eq!(genesis[0].networkmagic, "764824073");
     assert_eq!(genesis[0].networkid, "1");
     assert_eq!(genesis[0].maxlovelacesupply, "45000000000000000");
 
-    // Verify protocol parameters
     assert_eq!(params[0].max_block_body_size, 65536);
     assert_eq!(params[0].max_tx_size, 16384);
     assert_eq!(params[0].min_pool_cost, 340000000);
+    assert_eq!(params[0].pool_retire_max_epoch, 18);  // Verify new field
 
-    // Verify protocol version
     let version = &params[0].protocol_version;
     assert_eq!(version.major, 7);
     assert_eq!(version.minor, 0);

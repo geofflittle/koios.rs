@@ -1,20 +1,24 @@
 use crate::{
     error::Result,
-    models::{pool::{
-        PoolDelegator, PoolDelegatorsHistory, PoolInfo, PoolList, PoolSnapshot
-    }, requests::PoolIdsRequest, PoolHistoryInfo, PoolIdsOptionalRequest, PoolMetadataInfo, PoolRegistration, PoolRelay, PoolUpdate, PoolVotes},
+    models::{
+        pool::{PoolDelegator, PoolDelegatorsHistory, PoolInfo, PoolList, PoolSnapshot},
+        requests::PoolIdsRequest,
+        PoolHistoryInfo, PoolIdsOptionalRequest, PoolMetadataInfo, PoolRegistration, PoolRelay,
+        PoolUpdate, PoolVotes,
+    },
     types::{EpochNo, PoolBech32},
     Client,
 };
+use urlencoding::encode;
 
 impl Client {
     /// Get list of brief info for all pools
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -28,16 +32,16 @@ impl Client {
     }
 
     /// Get current pool statuses and details for a specified list of pool ids
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_ids` - List of pool IDs to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -55,17 +59,17 @@ impl Client {
     }
 
     /// Get Mark, Set and Go stake snapshots for the selected pool
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_bech32` - Pool ID in bech32 format
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::PoolBech32;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -77,22 +81,29 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_pool_stake_snapshot(&self, pool_bech32: &PoolBech32) -> Result<Vec<PoolSnapshot>> {
-        self.get(&format!("/pool_stake_snapshot?_pool_bech32={}", pool_bech32.value())).await
+    pub async fn get_pool_stake_snapshot(
+        &self,
+        pool_bech32: &PoolBech32,
+    ) -> Result<Vec<PoolSnapshot>> {
+        self.get(&format!(
+            "/pool_stake_snapshot?_pool_bech32={}",
+            encode(&pool_bech32.value())
+        ))
+        .await
     }
 
     /// Get information about live delegators for a given pool
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_bech32` - Pool ID in bech32 format
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::PoolBech32;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -104,23 +115,30 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_pool_delegators(&self, pool_bech32: &PoolBech32) -> Result<Vec<PoolDelegator>> {
-        self.get(&format!("/pool_delegators?_pool_bech32={}", pool_bech32.value())).await
+    pub async fn get_pool_delegators(
+        &self,
+        pool_bech32: &PoolBech32,
+    ) -> Result<Vec<PoolDelegator>> {
+        self.get(&format!(
+            "/pool_delegators?_pool_bech32={}",
+            encode(&pool_bech32.value())
+        ))
+        .await
     }
 
     /// Get information about active delegators (incl. history) for a given pool and epoch number
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_bech32` - Pool ID in bech32 format
     /// * `epoch_no` - Optional epoch number to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{PoolBech32, EpochNo};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -140,28 +158,31 @@ impl Client {
         pool_bech32: &PoolBech32,
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<PoolDelegatorsHistory>> {
-        let mut endpoint = format!("/pool_delegators_history?_pool_bech32={}", pool_bech32.value());
-        
+        let mut endpoint = format!(
+            "/pool_delegators_history?_pool_bech32={}",
+            encode(&pool_bech32.value())
+        );
+
         if let Some(epoch) = epoch_no {
-            endpoint.push_str(&format!("&_epoch_no={}", epoch.value()));
+            endpoint.push_str(&format!("&_epoch_no={}", encode(&epoch.value())));
         }
 
         self.get(&endpoint).await
     }
 
-        /// Get pool stake, block and reward history for a specific epoch or all epochs
-    /// 
+    /// Get pool stake, block and reward history for a specific epoch or all epochs
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_bech32` - Pool ID in bech32 format
     /// * `epoch_no` - Optional epoch number to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::{PoolBech32, EpochNo};
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -181,27 +202,30 @@ impl Client {
         pool_bech32: &PoolBech32,
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<PoolHistoryInfo>> {
-        let mut endpoint = format!("/pool_history?_pool_bech32={}", pool_bech32.value());
-        
+        let mut endpoint = format!(
+            "/pool_history?_pool_bech32={}",
+            encode(&pool_bech32.value())
+        );
+
         if let Some(epoch) = epoch_no {
-            endpoint.push_str(&format!("&_epoch_no={}", epoch.value()));
+            endpoint.push_str(&format!("&_epoch_no={}", encode(&epoch.value())));
         }
 
         self.get(&endpoint).await
     }
 
     /// Get update history for all pools or a specific pool
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_bech32` - Optional pool ID in bech32 format to filter by
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::PoolBech32;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -213,9 +237,12 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_pool_updates(&self, pool_bech32: Option<&PoolBech32>) -> Result<Vec<PoolUpdate>> {
+    pub async fn get_pool_updates(
+        &self,
+        pool_bech32: Option<&PoolBech32>,
+    ) -> Result<Vec<PoolUpdate>> {
         let endpoint = if let Some(pool_id) = pool_bech32 {
-            format!("/pool_updates?_pool_bech32={}", pool_id.value())
+            format!("/pool_updates?_pool_bech32={}", encode(&pool_id.value()))
         } else {
             "/pool_updates".to_string()
         };
@@ -223,17 +250,17 @@ impl Client {
     }
 
     /// Get all pool registrations initiated in the requested epoch
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `epoch_no` - Optional epoch number to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::EpochNo;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -244,27 +271,29 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_pool_registrations(&self, epoch_no: Option<EpochNo>) -> Result<Vec<PoolRegistration>> {
+    pub async fn get_pool_registrations(
+        &self,
+        epoch_no: Option<EpochNo>,
+    ) -> Result<Vec<PoolRegistration>> {
         let endpoint = if let Some(epoch) = epoch_no {
-            format!("/pool_registrations?_epoch_no={}", epoch.value())
+            format!("/pool_registrations?_epoch_no={}", encode(&epoch.value()))
         } else {
             "/pool_registrations".to_string()
         };
         self.get(&endpoint).await
     }
-
     /// Get all pool retirements initiated in the requested epoch
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `epoch_no` - Optional epoch number to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::EpochNo;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -275,9 +304,12 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_pool_retirements(&self, epoch_no: Option<EpochNo>) -> Result<Vec<PoolRegistration>> {
+    pub async fn get_pool_retirements(
+        &self,
+        epoch_no: Option<EpochNo>,
+    ) -> Result<Vec<PoolRegistration>> {
         let endpoint = if let Some(epoch) = epoch_no {
-            format!("/pool_retirements?_epoch_no={}", epoch.value())
+            format!("/pool_retirements?_epoch_no={}", encode(&epoch.value()))
         } else {
             "/pool_retirements".to_string()
         };
@@ -285,12 +317,12 @@ impl Client {
     }
 
     /// Get a list of registered relays for all pools
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -304,17 +336,17 @@ impl Client {
     }
 
     /// Get list of all votes cast by a pool
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_bech32` - Pool ID in bech32 format
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
     /// use koios_sdk::types::PoolBech32;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -327,20 +359,24 @@ impl Client {
     /// }
     /// ```
     pub async fn get_pool_votes(&self, pool_bech32: &PoolBech32) -> Result<Vec<PoolVotes>> {
-        self.get(&format!("/pool_votes?_pool_bech32={}", pool_bech32.value())).await
+        self.get(&format!(
+            "/pool_votes?_pool_bech32={}",
+            encode(&pool_bech32.value())
+        ))
+        .await
     }
 
     /// Get metadata (on & off-chain) for all pools or specific pools
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `pool_ids` - Optional list of pool IDs to query
-    /// 
+    ///
     /// # Examples
-    /// 
+    ///
     /// ```no_run
     /// use koios_sdk::Client;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///     let client = Client::new()?;
@@ -352,7 +388,10 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_pool_metadata(&self, pool_ids: Option<&[String]>) -> Result<Vec<PoolMetadataInfo>> {
+    pub async fn get_pool_metadata(
+        &self,
+        pool_ids: Option<&[String]>,
+    ) -> Result<Vec<PoolMetadataInfo>> {
         let request = PoolIdsOptionalRequest::new(pool_ids.map(|ids| ids.to_vec()));
         self.post("/pool_metadata", &request).await
     }
@@ -361,9 +400,9 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wiremock::{Mock, MockServer, ResponseTemplate};
-    use wiremock::matchers::{method, path, query_param};
     use serde_json::json;
+    use wiremock::matchers::{method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
     async fn test_get_pool_list() {
@@ -398,7 +437,10 @@ mod tests {
 
         let response = client.get_pool_list().await.unwrap();
         assert_eq!(response.len(), 1);
-        assert_eq!(response[0].pool_id_bech32, "pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy");
+        assert_eq!(
+            response[0].pool_id_bech32,
+            "pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy"
+        );
     }
 
     #[tokio::test]
@@ -431,10 +473,10 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let response = client.get_pool_history(
-            &PoolBech32::new(pool_id),
-            None
-        ).await.unwrap();
+        let response = client
+            .get_pool_history(&PoolBech32::new(pool_id), None)
+            .await
+            .unwrap();
         assert_eq!(response.len(), 1);
         assert_eq!(response[0].epoch_no, 321);
     }

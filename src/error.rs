@@ -34,6 +34,10 @@ pub enum Error {
     /// Other errors
     #[error("Other error: {0}")]
     Other(String),
+
+    #[error("JSON-RPC error: {code} - {message}")]
+    JsonRpc { code: i64, message: String },
+
 }
 
 /// Result type for Koios API operations

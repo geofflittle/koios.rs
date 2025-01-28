@@ -90,6 +90,7 @@ pub struct DrepVote {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
+#[serde(rename_all = "lowercase")]
 pub enum Vote {
     Yes,
     No,
@@ -136,7 +137,7 @@ pub struct ProposalList {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ProposalType {
     ParameterChange,
     HardForkInitiation,
@@ -168,7 +169,7 @@ pub struct ProposalVote {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Copy, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum VoterRole {
     ConstitutionalCommittee,
     DRep,
