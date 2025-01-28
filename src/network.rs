@@ -2,8 +2,10 @@ use std::fmt;
 
 /// Available Cardano networks for the Koios API
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Default)]
 pub enum Network {
     /// Mainnet - production network
+    #[default]
     Mainnet,
     /// Preprod - pre-production test network
     Preprod,
@@ -25,11 +27,6 @@ impl Network {
     }
 }
 
-impl Default for Network {
-    fn default() -> Self {
-        Network::Mainnet
-    }
-}
 
 impl fmt::Display for Network {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
