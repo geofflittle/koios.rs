@@ -5,7 +5,9 @@ A comprehensive Rust SDK for interacting with the Koios Cardano API. This SDK pr
 [![Crates.io](https://img.shields.io/crates/v/koios-sdk)](https://crates.io/crates/koios-sdk)
 [![Documentation](https://docs.rs/koios-sdk/badge.svg)](https://docs.rs/koios-sdk)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-
+[![Tests](https://img.shields.io/github/actions/workflow/status/justmert/koios.rs/ci.yml?branch=master&job=test&label=Tests)](https://github.com/justmert/koios.rs/actions/workflows/ci.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/justmert/koios.rs/ci.yml?branch=master&job=build&label=Build)](https://github.com/justmert/koios.rs/actions/workflows/ci.yml)
+[![Publish](https://img.shields.io/github/actions/workflow/status/justmert/koios.rs/ci.yml?job=publish&label=Publish)](https://github.com/justmert/koios.rs/actions/workflows/ci.yml)
 ## Features
 
 - 🔄 Full coverage of Koios API endpoints
