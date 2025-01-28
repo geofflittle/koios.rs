@@ -75,3 +75,8 @@ strip = true
 
 [profile.dev.package."*"]
 opt-level = 3
+
+[lib]
+# Ensure documentation is generated
+doc = true
+doctest = true

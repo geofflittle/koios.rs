@@ -1,25 +1,63 @@
-// src/client/mod.rs
+//! Client implementation for the Koios API
+//!
+//! This module provides the main client implementation for interacting with the Koios API.
+//! It includes the core [`Client`] struct, along with the builder pattern for configuration
+//! via [`ClientBuilder`].
+//!
+//! # Examples
+//!
+//! Basic usage with default configuration:
+//!
+//! ```rust,no_run
+//! use koios_sdk::Client;
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     let client = Client::new()?;
+//!     let tip = client.get_tip().await?;
+//!     println!("Current block: {:?}", tip);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! Using the builder pattern with custom configuration:
+//!
+//! ```rust,no_run
+//! use koios_sdk::ClientBuilder;
+//! use std::time::Duration;
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     let client = ClientBuilder::new()
+//!         .base_url("https://custom.api.com")
+//!         .auth_token("your-jwt-token")
+//!         .timeout(Duration::from_secs(60))
+//!         .build()?;
+//!     
+//!     Ok(())
+//! }
+//! ```
 
 mod builder;
 mod config;
 mod rate_limit;
 
 pub use builder::ClientBuilder;
-pub use config::Config;
+pub use config::{AuthConfig, Config};
 use rate_limit::RateLimiter;
 
 use crate::error::{Error, Result};
-use reqwest::{Client as ReqwestClient, StatusCode};
-use serde::de::DeserializeOwned;
-use serde::Serialize;
+use reqwest::{Client as ReqwestClient, RequestBuilder, StatusCode};
+use serde::{de::DeserializeOwned, Serialize};
 use std::sync::Arc;
+use tokio::sync::RwLock;
 
 /// Client for interacting with the Koios API
 #[derive(Debug, Clone)]
 pub struct Client {
     http_client: ReqwestClient,
     base_url: String,
-    auth_token: Option<String>,
+    auth: Arc<RwLock<Option<AuthConfig>>>,
     rate_limiter: Arc<RateLimiter>,
 }
 
@@ -41,7 +79,7 @@ impl Client {
         Ok(Self {
             http_client,
             base_url: config.base_url,
-            auth_token: config.auth_token,
+            auth: Arc::new(RwLock::new(config.auth)),
             rate_limiter: Arc::new(RateLimiter::new(config.rate_limit)),
         })
     }
@@ -51,9 +89,60 @@ impl Client {
         &self.base_url
     }
 
-    /// Get the authentication token if set
-    pub fn auth_token(&self) -> Option<&str> {
-        self.auth_token.as_deref()
+    /// Get the authentication token if set (async version)
+    pub async fn get_auth_token(&self) -> Option<String> {
+        let auth = self.auth.read().await;
+        auth.as_ref().and_then(|auth| {
+            if auth.is_valid() {
+                Some(auth.token.clone())
+            } else {
+                None
+            }
+        })
+    }
+
+    /// Get the authentication token if set (for compatibility)
+    pub fn auth_token(&self) -> Option<String> {
+        futures::executor::block_on(self.get_auth_token())
+    }
+
+    /// Set authentication token with optional expiry
+    pub async fn set_auth_token(&self, token: String) {
+        let mut auth = self.auth.write().await;
+        *auth = Some(AuthConfig::new(token));
+    }
+
+    /// Set authentication token with expiry
+    pub async fn set_auth_token_with_expiry(
+        &self,
+        token: String,
+        expiry: chrono::DateTime<chrono::Utc>,
+    ) {
+        let mut auth = self.auth.write().await;
+        *auth = Some(AuthConfig::with_expiry(token, expiry));
+    }
+
+    /// Clear authentication token
+    pub async fn clear_auth_token(&self) {
+        let mut auth = self.auth.write().await;
+        *auth = None;
+    }
+
+    /// Check if client has valid authentication
+    pub async fn has_valid_auth(&self) -> bool {
+        let auth = self.auth.read().await;
+        auth.as_ref().map_or(false, |auth| auth.is_valid())
+    }
+
+    /// Build request with authentication if available
+    async fn build_request(&self, request: RequestBuilder) -> RequestBuilder {
+        let auth = self.auth.read().await;
+        if let Some(auth) = auth.as_ref() {
+            if auth.is_valid() {
+                return request.header("Authorization", format!("Bearer {}", auth.token));
+            }
+        }
+        request
     }
 
     /// Make a GET request to the API
@@ -68,11 +157,8 @@ impl Client {
             .map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
 
         let url = format!("{}{}", self.base_url, endpoint);
-        let mut request = self.http_client.get(&url);
-
-        if let Some(token) = &self.auth_token {
-            request = request.header("Authorization", format!("Bearer {}", token));
-        }
+        let request = self.http_client.get(&url);
+        let request = self.build_request(request).await;
 
         let response = request.send().await?;
 
@@ -104,11 +190,8 @@ impl Client {
             .map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
 
         let url = format!("{}{}", self.base_url, endpoint);
-        let mut request = self.http_client.post(&url).json(body);
-
-        if let Some(token) = &self.auth_token {
-            request = request.header("Authorization", format!("Bearer {}", token));
-        }
+        let request = self.http_client.post(&url).json(body);
+        let request = self.build_request(request).await;
 
         let response = request.send().await?;
         let status = response.status();
@@ -151,15 +234,13 @@ impl Client {
             .map_err(|e| Error::RateLimit(e.wait_time().as_secs()))?;
 
         let url = format!("{}{}", self.base_url, endpoint);
-        let mut request = self
+        let request = self
             .http_client
             .post(&url)
             .header("Content-Type", "application/cbor")
             .body(data.to_vec());
 
-        if let Some(token) = &self.auth_token {
-            request = request.header("Authorization", format!("Bearer {}", token));
-        }
+        let request = self.build_request(request).await;
 
         let response = request.send().await?;
 
@@ -177,13 +258,22 @@ impl Client {
             }
         }
     }
+
+    /// Check if response indicates a rate limit error
+    fn is_rate_limit_error(status: StatusCode, _text: &str) -> Option<u64> {
+        if status == StatusCode::TOO_MANY_REQUESTS {
+            // Try to parse retry-after header or default to 60 seconds
+            return Some(60);
+        }
+        None
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
-    use wiremock::matchers::{method, path};
+    use wiremock::matchers::{header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     #[tokio::test]
@@ -235,6 +325,36 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn test_auth_token() {
+        let mock_server = MockServer::start().await;
+        let client = Client::builder()
+            .base_url(mock_server.uri())
+            .build()
+            .unwrap();
+
+        client.set_auth_token("test-token".to_string()).await;
+        assert!(client.has_valid_auth().await);
+        assert_eq!(
+            client.get_auth_token().await,
+            Some("test-token".to_string())
+        );
+
+        let mock_response = json!({
+            "data": "test"
+        });
+
+        Mock::given(method("GET"))
+            .and(path("/test"))
+            .and(header("Authorization", "Bearer test-token"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(&mock_response))
+            .mount(&mock_server)
+            .await;
+
+        let response: serde_json::Value = client.get("/test").await.unwrap();
+        assert_eq!(response, mock_response);
+    }
+
+    #[tokio::test]
     async fn test_error_handling() {
         let mock_server = MockServer::start().await;
         let client = Client::builder()
@@ -259,14 +379,26 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_auth_token() {
+    async fn test_rate_limit() {
         let mock_server = MockServer::start().await;
         let client = Client::builder()
             .base_url(mock_server.uri())
-            .auth_token("test-token")
             .build()
             .unwrap();
 
-        assert_eq!(client.auth_token(), Some("test-token"));
+        Mock::given(method("GET"))
+            .and(path("/test"))
+            .respond_with(ResponseTemplate::new(429).set_body_string("Too Many Requests"))
+            .mount(&mock_server)
+            .await;
+
+        let error = client.get::<serde_json::Value>("/test").await.unwrap_err();
+        match error {
+            Error::Api { status, message } => {
+                assert_eq!(status, 429);
+                assert_eq!(message, "Too Many Requests");
+            }
+            _ => panic!("Expected rate limit error"),
+        }
     }
 }

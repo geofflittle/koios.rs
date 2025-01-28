@@ -1,15 +1,25 @@
 //! Koios SDK - A Rust SDK for the Koios Cardano API
 //!
 //! This crate provides a strongly-typed client for interacting with the Koios API,
-//! which provides access to Cardano blockchain data.
+//! which provides access to Cardano blockchain data. Koios is a decentralized and
+//! elastic RESTful query layer for exploring data on the Cardano blockchain.
+//!
+//! # Features
+//!
+//! - Strongly typed API client
+//! - Authentication support (JWT Bearer tokens)
+//! - Rate limiting
+//! - Async/await support
+//! - Comprehensive error handling
+//! - Full coverage of Koios API endpoints
 //!
 //! # Example
 //!
-//! ```no_run
-//! use koios_sdk::Client;
+//! ```rust,no_run
+//! use koios_sdk::{Client, error::Result};
 //!
 //! #[tokio::main]
-//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! async fn main() -> Result<()> {
 //!     // Create a client with default configuration
 //!     let client = Client::new()?;
 //!
@@ -20,8 +30,50 @@
 //!     Ok(())
 //! }
 //! ```
-#![allow(missing_docs)]
-// #![deny(missing_docs)]
+//!
+//! # Authentication
+//!
+//! You can authenticate using a JWT Bearer token:
+//!
+//! ```rust,no_run
+//! use koios_sdk::ClientBuilder;
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<()> {
+//!     let client = ClientBuilder::new()
+//!         .auth_token("your-jwt-token")
+//!         .build()?;
+//!
+//!     Ok(())
+//! }
+//! ```
+//!
+//! # Rate Limiting
+//!
+//! The SDK includes built-in rate limiting:
+//!
+//! ```rust,no_run
+//! use koios_sdk::ClientBuilder;
+//! use governor::Quota;
+//! use std::num::NonZeroU32;
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<()> {
+//!     let client = ClientBuilder::new()
+//!         .rate_limit(Quota::per_second(NonZeroU32::new(100).unwrap()))
+//!         .build()?;
+//!
+//!     Ok(())
+//! }
+//! ```
+//!
+//! # Modules
+//!
+//! - [`client`] - Client implementation and builder
+//! - [`api`] - API endpoint implementations
+//! - [`models`] - Data models and types
+//! - [`error`] - Error types and handling
+
 #![forbid(unsafe_code)]
 #![warn(
     missing_debug_implementations,
@@ -32,7 +84,6 @@
     unused_qualifications,
     rust_2018_idioms
 )]
-// do not warn dead code
 #![allow(dead_code)]
 
 pub mod api;
@@ -42,12 +93,12 @@ pub mod models;
 pub mod types;
 mod utils;
 
-pub use client::Client;
+pub use client::{Client, ClientBuilder};
 pub use error::{Error, Result};
 
 /// Re-export of commonly used types
 pub mod prelude {
-    pub use crate::client::Client;
+    pub use crate::client::{Client, ClientBuilder};
     pub use crate::error::{Error, Result};
     pub use crate::models;
     pub use crate::types::*;
