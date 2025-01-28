@@ -6,7 +6,7 @@ authors = ["Mert Köklü <kklumert@gmail.com>"]
 description = "A Rust SDK for the Koios Cardano API"
 license = "Apache-2.0"
 repository = "https://github.com/justmert/koios.rs"
-documentation = "https://crates.io/crates/koios-sdk"
+documentation = "https://docs.rs/koios-sdk"
 readme = "README.md"
 keywords = ["cardano", "sdk", "koios", "api"]
 
