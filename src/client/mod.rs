@@ -2,11 +2,12 @@
 //!
 //! This module provides the main client implementation for interacting with the Koios API.
 //! It includes the core [`Client`] struct, along with the builder pattern for configuration
-//! via [`ClientBuilder`].
+//! via [`ClientBuilder`]. The client supports all Cardano networks (Mainnet, Preprod, Preview, Guild)
+//! and can be configured with custom authentication, rate limiting, and other options.
 //!
 //! # Examples
 //!
-//! Basic usage with default configuration:
+//! Basic usage with default configuration (Mainnet):
 //!
 //! ```rust,no_run
 //! use koios_sdk::Client;
@@ -20,16 +21,42 @@
 //! }
 //! ```
 //!
+//! Using specific networks:
+//!
+//! ```rust,no_run
+//! use koios_sdk::{Client, Network};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     // Connect to Preprod network
+//!     let preprod_client = Client::builder()
+//!         .network(Network::Preprod)
+//!         .build()?;
+//!
+//!     // Connect to Preview network
+//!     let preview_client = Client::builder()
+//!         .network(Network::Preview)
+//!         .build()?;
+//!
+//!     // Connect to Guild network
+//!     let guild_client = Client::builder()
+//!         .network(Network::Guild)
+//!         .build()?;
+//!     
+//!     Ok(())
+//! }
+//! ```
+//!
 //! Using the builder pattern with custom configuration:
 //!
 //! ```rust,no_run
-//! use koios_sdk::ClientBuilder;
+//! use koios_sdk::{ClientBuilder, Network};
 //! use std::time::Duration;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
 //!     let client = ClientBuilder::new()
-//!         .base_url("https://custom.api.com")
+//!         .network(Network::Preprod)  // Use Preprod network
 //!         .auth_token("your-jwt-token")
 //!         .timeout(Duration::from_secs(60))
 //!         .build()?;
@@ -37,6 +64,7 @@
 //!     Ok(())
 //! }
 //! ```
+
 
 mod builder;
 mod config;
@@ -76,9 +104,11 @@ impl Client {
     pub(crate) fn with_config(config: Config) -> Result<Self> {
         let http_client = ReqwestClient::builder().timeout(config.timeout).build()?;
 
+        let base_url = config.base_url();
+
         Ok(Self {
             http_client,
-            base_url: config.base_url,
+            base_url,
             auth: Arc::new(RwLock::new(config.auth)),
             rate_limiter: Arc::new(RateLimiter::new(config.rate_limit)),
         })

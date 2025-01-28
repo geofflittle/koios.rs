@@ -1,5 +1,6 @@
 // src/client/config.rs
 
+use crate::network::Network;
 use governor::Quota;
 use std::time::Duration;
 
@@ -41,15 +42,14 @@ impl AuthConfig {
 /// Configuration options for the Koios client
 #[derive(Debug, Clone)]
 pub struct Config {
-    /// Base URL for the API
-    pub base_url: String,
-
+    /// Network to connect to
+    pub network: Network,
+    /// Optional custom base URL (overrides network URL)
+    pub custom_url: Option<String>,
     /// Authentication configuration (if required)
     pub auth: Option<AuthConfig>,
-
     /// Request timeout
     pub timeout: Duration,
-
     /// Rate limiting quota
     pub rate_limit: Quota,
 }
@@ -57,25 +57,26 @@ pub struct Config {
 impl Config {
     /// Create a new configuration with custom settings
     pub fn new(
-        base_url: String,
+        network: Network,
+        custom_url: Option<String>,
         auth: Option<AuthConfig>,
         timeout: Duration,
         rate_limit: Quota,
     ) -> Self {
         Self {
-            base_url,
+            network,
+            custom_url,
             auth,
             timeout,
             rate_limit,
         }
     }
 
-    /// Create a new configuration with just a base URL
-    pub fn with_url(base_url: String) -> Self {
-        Self {
-            base_url,
-            ..Default::default()
-        }
+    /// Get the base URL to use
+    pub fn base_url(&self) -> String {
+        self.custom_url
+            .clone()
+            .unwrap_or_else(|| self.network.base_url().to_string())
     }
 
     /// Add authentication to the configuration
@@ -110,7 +111,8 @@ impl Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            base_url: crate::DEFAULT_API_URL.to_string(),
+            network: Network::default(),
+            custom_url: None,
             auth: None,
             timeout: Duration::from_secs(30),
             rate_limit: Quota::per_second(100u32.try_into().unwrap()),
@@ -127,7 +129,8 @@ mod tests {
     #[test]
     fn test_default_config() {
         let config = Config::default();
-        assert_eq!(config.base_url, crate::DEFAULT_API_URL);
+        assert_eq!(config.network, Network::Mainnet);
+        assert!(config.custom_url.is_none());
         assert!(config.auth.is_none());
         assert_eq!(config.timeout, Duration::from_secs(30));
     }
@@ -161,10 +164,31 @@ mod tests {
     }
 
     #[test]
-    fn test_config_with_url() {
-        let url = "https://custom.api.com";
-        let config = Config::with_url(url.to_string());
-        assert_eq!(config.base_url, url);
+    fn test_config_base_url() {
+        // Test default network URL
+        let config = Config::default();
+        assert_eq!(config.base_url(), Network::Mainnet.base_url());
+
+        // Test custom URL
+        let custom_url = "https://custom.api.com".to_string();
+        let config = Config::new(
+            Network::Mainnet,
+            Some(custom_url.clone()),
+            None,
+            Duration::from_secs(30),
+            Quota::per_second(100u32.try_into().unwrap()),
+        );
+        assert_eq!(config.base_url(), custom_url);
+
+        // Test network URL
+        let config = Config::new(
+            Network::Preprod,
+            None,
+            None,
+            Duration::from_secs(30),
+            Quota::per_second(100u32.try_into().unwrap()),
+        );
+        assert_eq!(config.base_url(), Network::Preprod.base_url());
     }
 
     #[test]

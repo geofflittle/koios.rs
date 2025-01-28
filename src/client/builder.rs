@@ -3,6 +3,7 @@
 use crate::{
     client::{AuthConfig, Client, Config},
     error::Result,
+    network::Network,
 };
 use chrono::{DateTime, Utc};
 use governor::Quota;
@@ -22,9 +23,16 @@ impl ClientBuilder {
         }
     }
 
-    /// Set the base URL for the API
+    /// Set the network to use (mainnet, preprod, preview, or guild)
+    pub fn network(mut self, network: Network) -> Self {
+        self.config.network = network;
+        self.config.custom_url = None; // Clear any custom URL when setting network
+        self
+    }
+
+    /// Set a custom base URL (overrides network setting)
     pub fn base_url<S: Into<String>>(mut self, url: S) -> Self {
-        self.config.base_url = url.into();
+        self.config.custom_url = Some(url.into());
         self
     }
 
