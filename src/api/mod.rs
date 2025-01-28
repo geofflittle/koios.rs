@@ -1,6 +1,7 @@
 //! API endpoint implementations
 //!
-//! This module contains implementations for all Koios API endpoints, organized by category:
+//! This module contains implementations for all Koios API endpoints, organized by category.
+//! These implementations work across all supported networks (Mainnet, Preprod, Preview, Guild).
 //!
 //! - [`account`] - Stake account related endpoints
 //! - [`address`] - Address related endpoints
@@ -16,7 +17,7 @@
 //!
 //! # Examples
 //!
-//! Fetching account info:
+//! Fetching account info on Mainnet:
 //!
 //! ```rust,no_run
 //! use koios_sdk::Client;
@@ -26,6 +27,26 @@
 //!     let client = Client::new()?;
 //!     let stake_addresses = vec![
 //!         "stake1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7".to_string()
+//!     ];
+//!     let account_info = client.get_account_info(&stake_addresses).await?;
+//!     println!("Account info: {:?}", account_info);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! Fetching account info on Preprod network:
+//!
+//! ```rust,no_run
+//! use koios_sdk::{Client, Network};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     let client = Client::builder()
+//!         .network(Network::Preprod)
+//!         .build()?;
+//!
+//!     let stake_addresses = vec![
+//!         "stake_test1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7".to_string()
 //!     ];
 //!     let account_info = client.get_account_info(&stake_addresses).await?;
 //!     println!("Account info: {:?}", account_info);

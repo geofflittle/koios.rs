@@ -2,8 +2,7 @@
 //!
 //! This module provides the main client implementation for interacting with the Koios API.
 //! It includes the core [`Client`] struct, along with the builder pattern for configuration
-//! via [`ClientBuilder`]. The client supports all Cardano networks (Mainnet, Preprod, Preview, Guild)
-//! and can be configured with custom authentication, rate limiting, and other options.
+//! via [`ClientBuilder`].
 //!
 //! # Examples
 //!
@@ -21,33 +20,7 @@
 //! }
 //! ```
 //!
-//! Using specific networks:
-//!
-//! ```rust,no_run
-//! use koios_sdk::{Client, Network};
-//!
-//! #[tokio::main]
-//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//!     // Connect to Preprod network
-//!     let preprod_client = Client::builder()
-//!         .network(Network::Preprod)
-//!         .build()?;
-//!
-//!     // Connect to Preview network
-//!     let preview_client = Client::builder()
-//!         .network(Network::Preview)
-//!         .build()?;
-//!
-//!     // Connect to Guild network
-//!     let guild_client = Client::builder()
-//!         .network(Network::Guild)
-//!         .build()?;
-//!     
-//!     Ok(())
-//! }
-//! ```
-//!
-//! Using the builder pattern with custom configuration:
+//! Using the builder pattern with network selection and custom configuration:
 //!
 //! ```rust,no_run
 //! use koios_sdk::{ClientBuilder, Network};
@@ -56,7 +29,7 @@
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
 //!     let client = ClientBuilder::new()
-//!         .network(Network::Preprod)  // Use Preprod network
+//!         .network(Network::Preprod)
 //!         .auth_token("your-jwt-token")
 //!         .timeout(Duration::from_secs(60))
 //!         .build()?;
@@ -64,7 +37,21 @@
 //!     Ok(())
 //! }
 //! ```
-
+//!
+//! Custom base URL (overrides network setting):
+//!
+//! ```rust,no_run
+//! use koios_sdk::ClientBuilder;
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     let client = ClientBuilder::new()
+//!         .base_url("https://custom.api.com")
+//!         .build()?;
+//!     
+//!     Ok(())
+//! }
+//! ```
 
 mod builder;
 mod config;
