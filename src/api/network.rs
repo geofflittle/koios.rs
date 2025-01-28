@@ -21,7 +21,7 @@ impl Client {
     /// lovelace for specified epoch, all epochs if empty
     pub async fn get_totals(&self, epoch_no: Option<EpochNo>) -> Result<Vec<Totals>> {
         let endpoint = match epoch_no {
-            Some(epoch) => format!("/totals?_epoch_no={}", encode(&epoch.value())),
+            Some(epoch) => format!("/totals?_epoch_no={}", encode(epoch.value())),
             None => "/totals".to_string(),
         };
         self.get(&endpoint).await

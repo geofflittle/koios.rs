@@ -91,7 +91,7 @@ impl Client {
     /// ```
     pub async fn get_epoch_params(&self, epoch_no: Option<EpochNo>) -> Result<Vec<EpochParams>> {
         let endpoint = match epoch_no {
-            Some(epoch) => format!("/epoch_params?_epoch_no={}", encode(&epoch.value())),
+            Some(epoch) => format!("/epoch_params?_epoch_no={}", encode(epoch.value())),
             None => "/epoch_params".to_string(),
         };
         self.get(&endpoint).await
@@ -128,7 +128,7 @@ impl Client {
         let endpoint = match epoch_no {
             Some(epoch) => format!(
                 "/epoch_block_protocols?_epoch_no={}",
-                encode(&epoch.value())
+                encode(epoch.value())
             ),
             None => "/epoch_block_protocols".to_string(),
         };

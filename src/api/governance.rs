@@ -37,7 +37,7 @@ impl Client {
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<DrepEpochSummary>> {
         let endpoint = if let Some(epoch) = epoch_no {
-            format!("/drep_epoch_summary?_epoch_no={}", encode(&epoch.value()))
+            format!("/drep_epoch_summary?_epoch_no={}", encode(epoch.value()))
         } else {
             "/drep_epoch_summary".to_string()
         };
@@ -141,7 +141,7 @@ impl Client {
     /// ```
     pub async fn get_drep_updates(&self, drep_id: Option<DrepId>) -> Result<Vec<DrepUpdate>> {
         let endpoint = if let Some(id) = drep_id {
-            format!("/drep_updates?_drep_id={}", encode(&id.value()))
+            format!("/drep_updates?_drep_id={}", encode(id.value()))
         } else {
             "/drep_updates".to_string()
         };
@@ -179,11 +179,11 @@ impl Client {
         let mut params = Vec::new();
 
         if let Some(epoch) = epoch_no {
-            params.push(format!("_epoch_no={}", encode(&epoch.value())));
+            params.push(format!("_epoch_no={}", encode(epoch.value())));
         }
 
         if let Some(id) = drep_id {
-            params.push(format!("_drep_id={}", encode(&id.value())));
+            params.push(format!("_drep_id={}", encode(id.value())));
         }
 
         let endpoint = if params.is_empty() {
@@ -220,7 +220,7 @@ impl Client {
     pub async fn get_drep_votes(&self, drep_id: &DrepId) -> Result<Vec<DrepVote>> {
         self.get(&format!(
             "/drep_votes?_drep_id={}",
-            encode(&drep_id.value())
+            encode(drep_id.value())
         ))
         .await
     }
@@ -269,7 +269,7 @@ impl Client {
     pub async fn get_committee_votes(&self, cc_hot_id: &CcHotId) -> Result<Vec<CommitteeVotes>> {
         self.get(&format!(
             "/committee_votes?_cc_hot_id={}",
-            encode(&cc_hot_id.value())
+            encode(cc_hot_id.value())
         ))
         .await
     }
@@ -321,7 +321,7 @@ impl Client {
     ) -> Result<Vec<VoterProposalList>> {
         self.get(&format!(
             "/voter_proposal_list?_voter_id={}",
-            encode(&voter_id.value())
+            encode(voter_id.value())
         ))
         .await
     }
@@ -354,7 +354,7 @@ impl Client {
     ) -> Result<Vec<ProposalVotingSummary>> {
         self.get(&format!(
             "/proposal_voting_summary?_proposal_id={}",
-            encode(&proposal_id.value())
+            encode(proposal_id.value())
         ))
         .await
     }
@@ -384,7 +384,7 @@ impl Client {
     pub async fn get_proposal_votes(&self, proposal_id: &ProposalId) -> Result<Vec<ProposalVote>> {
         self.get(&format!(
             "/proposal_votes?_proposal_id={}",
-            encode(&proposal_id.value())
+            encode(proposal_id.value())
         ))
         .await
     }

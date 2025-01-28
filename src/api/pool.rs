@@ -87,7 +87,7 @@ impl Client {
     ) -> Result<Vec<PoolSnapshot>> {
         self.get(&format!(
             "/pool_stake_snapshot?_pool_bech32={}",
-            encode(&pool_bech32.value())
+            encode(pool_bech32.value())
         ))
         .await
     }
@@ -121,7 +121,7 @@ impl Client {
     ) -> Result<Vec<PoolDelegator>> {
         self.get(&format!(
             "/pool_delegators?_pool_bech32={}",
-            encode(&pool_bech32.value())
+            encode(pool_bech32.value())
         ))
         .await
     }
@@ -160,11 +160,11 @@ impl Client {
     ) -> Result<Vec<PoolDelegatorsHistory>> {
         let mut endpoint = format!(
             "/pool_delegators_history?_pool_bech32={}",
-            encode(&pool_bech32.value())
+            encode(pool_bech32.value())
         );
 
         if let Some(epoch) = epoch_no {
-            endpoint.push_str(&format!("&_epoch_no={}", encode(&epoch.value())));
+            endpoint.push_str(&format!("&_epoch_no={}", encode(epoch.value())));
         }
 
         self.get(&endpoint).await
@@ -204,11 +204,11 @@ impl Client {
     ) -> Result<Vec<PoolHistoryInfo>> {
         let mut endpoint = format!(
             "/pool_history?_pool_bech32={}",
-            encode(&pool_bech32.value())
+            encode(pool_bech32.value())
         );
 
         if let Some(epoch) = epoch_no {
-            endpoint.push_str(&format!("&_epoch_no={}", encode(&epoch.value())));
+            endpoint.push_str(&format!("&_epoch_no={}", encode(epoch.value())));
         }
 
         self.get(&endpoint).await
@@ -242,7 +242,7 @@ impl Client {
         pool_bech32: Option<&PoolBech32>,
     ) -> Result<Vec<PoolUpdate>> {
         let endpoint = if let Some(pool_id) = pool_bech32 {
-            format!("/pool_updates?_pool_bech32={}", encode(&pool_id.value()))
+            format!("/pool_updates?_pool_bech32={}", encode(pool_id.value()))
         } else {
             "/pool_updates".to_string()
         };
@@ -276,7 +276,7 @@ impl Client {
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<PoolRegistration>> {
         let endpoint = if let Some(epoch) = epoch_no {
-            format!("/pool_registrations?_epoch_no={}", encode(&epoch.value()))
+            format!("/pool_registrations?_epoch_no={}", encode(epoch.value()))
         } else {
             "/pool_registrations".to_string()
         };
@@ -309,7 +309,7 @@ impl Client {
         epoch_no: Option<EpochNo>,
     ) -> Result<Vec<PoolRegistration>> {
         let endpoint = if let Some(epoch) = epoch_no {
-            format!("/pool_retirements?_epoch_no={}", encode(&epoch.value()))
+            format!("/pool_retirements?_epoch_no={}", encode(epoch.value()))
         } else {
             "/pool_retirements".to_string()
         };
@@ -361,7 +361,7 @@ impl Client {
     pub async fn get_pool_votes(&self, pool_bech32: &PoolBech32) -> Result<Vec<PoolVotes>> {
         self.get(&format!(
             "/pool_votes?_pool_bech32={}",
-            encode(&pool_bech32.value())
+            encode(pool_bech32.value())
         ))
         .await
     }

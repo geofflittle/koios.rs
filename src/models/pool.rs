@@ -293,6 +293,12 @@ impl PoolRelay {
     }
 }
 
+impl Default for RelayInfo {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RelayInfo {
     pub fn new() -> Self {
         Self {
