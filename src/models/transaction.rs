@@ -1,4 +1,5 @@
-use serde::{Deserialize, Serialize};
+use serde::{de::Error, Deserialize, Deserializer, Serialize};
+use serde_json::Value;
 use std::collections::HashMap;
 
 use super::{
@@ -28,7 +29,7 @@ pub struct TransactionInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collateral_inputs: Option<Vec<TransactionOutput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub collateral_output: Option<Vec<TransactionOutput>>,
+    pub collateral_output: Option<TransactionOutput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference_inputs: Option<Vec<TransactionOutput>>,
     pub inputs: Vec<TransactionOutput>,
@@ -38,7 +39,7 @@ pub struct TransactionInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assets_minted: Option<Vec<AssetItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<HashMap<String, serde_json::Value>>,
+    pub metadata: Option<HashMap<String, Value>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub certificates: Option<Vec<Certificate>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -81,7 +82,37 @@ pub struct ProposalProcedure {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub withdrawal: Option<ProposalWithdrawal>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub param_proposal: Option<serde_json::Value>,
+    pub param_proposal: Option<Value>,
+}
+
+fn deserialize_flexible_asset_list<'de, D>(
+    deserializer: D,
+) -> Result<Option<Vec<AssetItem>>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Value::deserialize(deserializer)?;
+
+    match value {
+        Value::Array(arr) => {
+            let mut assets = Vec::with_capacity(arr.len());
+            for v in arr {
+                let item: AssetItem = serde_json::from_value(v).map_err(Error::custom)?;
+                assets.push(item);
+            }
+            Ok(Some(assets))
+        }
+        Value::String(s) => {
+            if s == "[]" || s.is_empty() {
+                Ok(None)
+            } else {
+                let assets: Vec<AssetItem> = serde_json::from_str(&s).map_err(Error::custom)?;
+                Ok(Some(assets))
+            }
+        }
+        Value::Null => Ok(None),
+        _ => Err(Error::custom("asset_list must be an Array or String")),
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -98,7 +129,7 @@ pub struct TransactionOutput {
     pub inline_datum: Option<InlineDatum>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference_script: Option<ReferenceScript>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "deserialize_flexible_asset_list")]
     pub asset_list: Option<Vec<AssetItem>>,
 }
 
@@ -111,7 +142,7 @@ pub struct PaymentAddress {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InlineDatum {
     pub bytes: String,
-    pub value: serde_json::Value,
+    pub value: Value,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -122,7 +153,7 @@ pub struct ReferenceScript {
     pub script_type: String,
     pub bytes: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value: Option<serde_json::Value>,
+    pub value: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -138,13 +169,13 @@ pub struct Certificate {
     #[serde(rename = "type")]
     pub cert_type: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub info: Option<serde_json::Value>,
+    pub info: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NativeScript {
     pub script_hash: String,
-    pub script_json: Option<serde_json::Value>,
+    pub script_json: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -189,7 +220,7 @@ pub struct RedeemerUnit {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Datum {
     pub hash: String,
-    pub value: serde_json::Value,
+    pub value: Value,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -214,7 +245,7 @@ pub struct TransactionStatus {
 pub struct TransactionMetadata {
     pub tx_hash: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<serde_json::Value>,
+    pub metadata: Option<Value>,
 }
 
 // Implementation blocks for key types
@@ -290,9 +321,9 @@ pub struct UtxoInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub datum_hash: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub inline_datum: Option<serde_json::Value>,
+    pub inline_datum: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub reference_script: Option<serde_json::Value>,
+    pub reference_script: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub asset_list: Option<Vec<AssetItem>>,
     pub is_spent: bool,

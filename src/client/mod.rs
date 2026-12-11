@@ -235,7 +235,11 @@ impl Client {
         // Parse successful response
         match serde_json::from_str(&text) {
             Ok(value) => Ok(value),
-            Err(e) => Err(Error::Json(e)),
+            Err(e) => {
+                eprintln!("\n❌ [SDK DEBUG] Parse Error for '{}'", endpoint);
+                eprintln!("📉 Raw Response: {}", text);
+                Err(Error::Json(e))
+            }
         }
     }
 
